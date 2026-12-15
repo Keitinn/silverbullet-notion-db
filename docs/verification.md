@@ -364,3 +364,79 @@ PASS 3.0.1 Create: lost acknowledgement listed the retained hub; no other files 
 - 初期試行では索引の準備待ち、再描画で外れたドラッグ対象と、画像のキャッシュを考慮できていなかった。索引の件数と座標の安定を待つよう改め、失敗させる画像には別のURLを使った。日付を変更するドラッグと Markdown の内容比較は維持した。
 - `tests/lua/run-edit.sh` の最初の再チェックは `browserType.launch: Executable doesn't exist` でブラウザを起動できなかった。このスクリプトは `CHROMIUM_BINARY` を参照するため、既存の Chromium をその変数で指定して再実行し、上記4行の列・テンプレート関連の成功を確認した。
 - フェーズCで本体の全体 `make test`、Rust単独テスト、Library Manager 経由の導入は再実行していない。上記のテストでは `Library/` への手動配置を使った。
+
+## 複数人対応A：旧生成ページの移行
+
+`texlua tests/migration/boundary.lua`（終了コード0）:
+
+```text
+PASS migration: read-only, empty, duplicate, missing or unequal schemas, extra content and unknown files fail closed
+PASS migration: cancel, permission change, concurrent edits, retained paths and exact deletion
+```
+
+`SB_BIN=/path/to/silverbullet bash tests/migration/run.sh` を公式 Edge `1897d769` と安定版 3.0.1 で個別に実行。いずれも終了コード0。サンプルに旧生成ファイルがないことを確認してから、テスト用のSpaceにだけ旧サンプル2件、フォーム形式1件、ZIP形式1件を置いた。確認を取り消した後に全ファイルを比較し、確定した後も旧生成ページ以外はすべて書き換わっていないことを確認した。
+
+```text
+PASS migration: four legacy pages listed; Cancel preserved the entire Space
+PASS migration: confirmation removed only generated files; hub, records and other bytes unchanged
+PASS migration: legacy gallery and records still open after reload
+```
+
+権限喪失・確認後の競合・削除失敗はLuaテストで模擬した。同期の最終照合と削除の間に別端末から書き込む状況は未検証。
+
+## 複数人対応 A：本体の block_directive.test.ts 再現条件
+
+前回と同じ[本体 72e7c3d](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/client/codemirror/widgets/block_directive.test.ts#L93-L102) を使用。拡張は読み込まず、テスト用の展開先と Git の追跡ファイルをバイト比較して `2512 0`（2512件、不一致0件）を再確認した。Linux、Node.js 24.24.0、Vitest 4.1.11。調査は10分以内で終了。
+
+**結論：時差を変えるだけでは再現しなかった。同じ論理CPUを6個のテストプロセスで取り合うと、どちらのタイムゾーンでも同じアサーションが失敗した。** 同じファイル、テスト名、CPU、並列上限で、各テストを順に始めるか同時に始めるかだけを変えた結果：
+
+| TZ | 1プロセスずつ直列 | 6プロセス同時 |
+| --- | --- | --- |
+| UTC | 6成功・0失敗 | 0成功・6失敗 |
+| Asia/Tokyo | 6成功・0失敗 | 0成功・6失敗 |
+
+再現手順（Linux の本体ソースルートで依存を準備した後、Bash で実行。CPU 0 が利用できない場合は、利用可能な論理CPUを1つ選ぶ）。各プロセス自体は `--maxWorkers=1`。並列試行では親シェルの終了コードではなく各プロセスの `exit=` を集計した。
+
+```bash
+for tz in UTC Asia/Tokyo; do
+  TZ=$tz taskset -c 0 bash -c 'for n in {1..6}; do node node_modules/vitest/vitest.mjs run --maxWorkers=1 client/codemirror/widgets/block_directive.test.ts -t "nothing to move past"; echo exit=$?; done'
+  TZ=$tz taskset -c 0 bash -c 'for n in {1..6}; do (node node_modules/vitest/vitest.mjs run --maxWorkers=1 client/codemirror/widgets/block_directive.test.ts -t "nothing to move past"; echo exit=$?) & done; wait'
+done
+```
+
+直列での実出力（抜粋）：
+
+```text
+Test Files  1 passed (1)
+     Tests  1 passed | 8 skipped (9)
+exit=0
+```
+
+同時実行の実出力（抜粋）：
+
+```text
+FAIL  client/codemirror/widgets/block_directive.test.ts > Move up / Move down > nothing to move past at the edges, past frontmatter, or nested
+AssertionError: expected false to be true // Object.is equality
+❯ client/codemirror/widgets/block_directive.test.ts:97:48
+Test Files  1 failed (1)
+     Tests  1 failed | 8 skipped (9)
+exit=1
+```
+
+その他の比較：CPU固定なしで `client/codemirror/widgets/{block_directive,block_menu,directive_actions,directive_at}.test.ts` の4ファイルを、各TZと `--maxWorkers=1`・`4` の各組み合わせで3回ずつ実行。全12回が `Tests  26 passed (26)`。さらに上記に `directive_menu`、`inline_markdown_widget`、`lua_directive`、`widget_markdown` の4ファイルを足し、CPU 0 に固定して各TZ・上限1/4/8で各1回実行。UTCの3回と日本時間の上限1は `Tests  41 passed (41)`。日本時間の上限4は別の `block_menu.test.ts:122:54`、上限8は `block_directive.test.ts:38:64` で、それぞれ `Tests  1 failed | 40 passed (41)`。この2件は上表の97行の失敗とは別に数えた。
+
+**区別・未実行：** 97行は前回の単独失敗と同じで、本体全体実行時の99行（`Error: no block directive`）そのものは今回は再現していない。CodeMirrorの初期解析には時間制限があり、負荷による影響と整合するが、原因を特定したわけではない。最初の読み取り専用環境ではVitestが一時領域を作れず `Tests  no tests` で止まり、この試行は上記に含めていない。今回は条件比較に絞り、全体の `make test` と Rust テストは未実行。本体ソースの修正や上流への投稿はしていない。
+
+## 複数人対応A：ビュー操作と表
+
+公式Edge `1897d769` とヘッドレス Chromium で `bash tests/acceptance/run-saved.sh`、`bash tests/phase-b/run.sh`（通常と `QA_READ_ONLY=1`）、`bash tests/acceptance/run-phase-c.sh`（通常と `SB_PHASE_C=readonly`）を実行。最終実行はすべて終了コード0。影はスクロール要素上の背景2層の指定を検証し、長いURLは実際に表示幅を超え、全文が保持されることも検証した。出力抜粋：
+
+```text
+PASS view actions: compact tabs, keyboard navigation, escape restores focus, keyboard selection
+PASS saved views: add, collision, duplicate, reorder, reload, typed filter, no body rewrite
+PASS Phase B: read-only space renders and switches views, mutation actions absent, hub unchanged
+PASS: table overflow shadow, path and URL tooltips, clipped URL preserves full text
+PASS: read-only visuals and click-to-load preserve source and cannot add records
+```
+
+テスト修正中は補助関数と引数の名前衝突（`TypeError: action is not a function`）、索引更新でメニュー要素が再描画された場合の `locator.click: Timeout 12000ms exceeded.` があった。補助関数を改名し、クリック前にメニューが消えた場合は開き直すようにした。安定版3.0.1の `bash tests/stable/run.sh` では、並列実行時に故意の失敗後に `Databases/stable-check.md` が残り、単独再試行では `page.waitForURL: Timeout 30000ms exceeded.`。同じテストの次の単独実行は7項目すべて成功（終了コード0）。安定版のタイミング依存の原因は未特定で、判定条件や削除処理は変更していない。

@@ -135,6 +135,23 @@ async function interactive(browser) {
   assert.equal(geometry.wrap, 'nowrap')
   assert.equal(geometry.position, 'sticky')
   console.log('PASS: readable relation labels, local table scrolling, sticky header, no wrapping')
+  const scrollCue = await table.evaluate(el => {
+    const container=el.closest('.notion-db-table-container')
+    const css=getComputedStyle(container)
+    return {client:container.clientWidth,scroll:container.scrollWidth,
+      attachment:css.backgroundAttachment,paint:css.backgroundImage,ancestors:container.className}
+  })
+  assert(scrollCue.scroll > scrollCue.client,JSON.stringify({scrollCue,geometry}))
+  assert.equal(scrollCue.attachment,'local, scroll')
+  assert.equal(scrollCue.paint.match(/linear-gradient/g)?.length,2)
+  const compact = await orchid.locator('.notion-db-path').first().evaluate(el => ({
+    title:el.title,text:el.textContent,clipped:el.scrollWidth>el.clientWidth,
+    wrap:getComputedStyle(el).whiteSpace,cue:getComputedStyle(el).textOverflow,
+  }))
+  assert.deepEqual(compact,{title:galleryUrl,text:galleryUrl,clipped:true,wrap:'nowrap',cue:'ellipsis'})
+  const local = table.locator('.notion-db-path').filter({hasText:'assets/moon.png'})
+  assert.equal(await local.getAttribute('title'),'assets/moon.png')
+  console.log('PASS: table overflow shadow, path and URL tooltips, clipped URL preserves full text')
 
   await tab(page, 'Board', '.sb-board')
   const board = page.locator('.sb-board')
