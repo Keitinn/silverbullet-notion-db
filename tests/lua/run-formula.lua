@@ -1,0 +1,6 @@
+local f=assert(io.open("Library/Keitinn/Notion DB.md","r"))
+local doc=f:read("*a");f:close()
+local a=assert(doc:find("notionDB = notionDB or {}",1,true))
+local b=assert(doc:find("local kinds =",a,true))
+assert(load(doc:sub(a,b-1)))()
+dofile("tests/lua/formula.test.lua")

@@ -55,3 +55,10 @@ Node.js と Playwright、および Chromium が必要です。必要に応じて
 ZIP の実ブラウザ検証には [`tests/import/run.sh`](tests/import/run.sh) を使用します（Python の Playwright が必要です）。成功・失敗・未実施の詳細は [検証記録](docs/verification.md) を参照してください。
 
 ライセンス: [MIT](LICENSE)
+
+### 保存ビュー、列とテンプレート
+
+- DBのタブの横にある **Add view** で、名前と表示形式を選びます。**View settings** で絞り込み（複数指定はAND）、並び順、表示列、ボードの分類列、カレンダーの日付列を保存できます。名前の変更、複製、削除、左右への移動もできます。
+- **Columns and templates** から列・選択肢・テンプレートを管理します。レコードの値に影響する変更は、件数を表示してから実行されます。
+- 数式の例: `[col_budget] * 2`、`[col_name] & " (draft)"`、`if([col_done], "Done", "Open")`、`daysBetween(today(), [col_due])`。計算結果は読み取り専用です。`[col_budget]` のように列キーで参照すると、列の表示名を変更しても式はそのまま動きます。
+- テンプレートを登録すると、レコードを追加するときに初期値と本文の雛形を選べます。

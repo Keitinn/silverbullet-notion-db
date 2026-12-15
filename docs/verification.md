@@ -210,3 +210,60 @@ PASS production Notion ZIP: data-only database definition; no generated Library 
 PASS production Notion ZIP: checked CSV row and Markdown body in 6 written DB pages
 PASS production Notion ZIP: replay detected existing destination and retained original bytes
 ```
+
+## フェーズB：保存ビュー・列編集・数式・テンプレート
+
+公式Edgeバイナリ `1897d769` とヘッドレスChromiumを使用。すべて架空データで、新しい依存関係の追加なし。本体の全体テストはフェーズAの結果を参照（フェーズBでは再実行していない）。公式安定版3.0.1でフェーズAの互換性テストも再実行した。
+
+実行コマンド: `npm --prefix importer test`、`texlua tests/lua/run-formula.lua`、`texlua tests/lua/saved-views.test.lua`、`bash tests/acceptance/run.sh`、`bash tests/acceptance/run-saved.sh`、`bash tests/lua/run-form.sh`、`bash tests/lua/run-edit.sh`、`bash tests/import/run.sh`、`bash tests/phase-b/run.sh`、`QA_READ_ONLY=1 bash tests/phase-b/run.sh`。ブラウザテストの環境変数は各スクリプトを参照。
+
+```text
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+PASS formula and status: 33 equality checks plus cycle, ambiguous, unknown, and invalid status checks
+PASS saved views: typed AND, stable sort, empty or bad values, name/ID collision, calendar/board validation, read-only no writes
+PASS: reload discovered hub data without generated Library code.
+PASS: no-Lua creation, Unicode schema, self relation, first record, and Calendar → Table tabs.
+PASS: column edit planning, defaults, conflicts, conversion counts and false checkbox.
+PASS: real template picker creates a record with defaults and body; duplicate preserves original.
+PASS: confirmed option rename preserves body; type conversion previews, cancels, and confirms with original-value backups.
+PASS: read-only space rejects edit entry point and keeps record bytes.
+Captured table
+Captured board
+Captured calendar-month
+Persisted calendar move: 2026-12-15
+Captured calendar-week
+Persisted calendar move: 2026-12-17
+Captured gallery
+PASS: data-only database loaded after reload and created a tagged record; no generated Library file
+PASS: injected second DB page write removed the first server file and preserved the existing record
+PASS production Notion ZIP: preview wrote no database files
+PASS production Notion ZIP: empty select rejected during preview; nothing written
+PASS production Notion ZIP: injected second-write failure rolled back the first file
+PASS production Notion ZIP: data-only database definition; no generated Library files
+PASS production Notion ZIP: checked CSV row and Markdown body in 6 written DB pages
+PASS production Notion ZIP: replay detected existing destination and retained original bytes
+PASS Phase A Lua: create compensation, retained paths, collisions, read-only, stable guards, hub discovery and direct legacy read
+PASS saved views: add, collision, duplicate, reorder, reload, typed filter, no body rewrite
+PASS Phase B: displayed-column setting hides unselected fields in the table
+PASS Phase B: status Board groups by options from all three status groups
+PASS Phase B: typed number/text AND filters survive successful rename and reload; hub body unchanged
+PASS Phase B: checkbox Board exposes both lanes; alternate Calendar date column persisted
+PASS Phase B: deleting a view requires confirmation and preserves record bytes
+PASS Phase B: read-only space renders and switches views, mutation actions absent, hub unchanged
+```
+
+最初のブラウザ回帰実行は `Calendar move was not persisted: 2026-12-15` で失敗。ドラッグの開始点を本体が許可するタイトルリンクへ移し、週表示の移動元を保存済みの日付で限定し、コマンドパレットは入力フォーカスに依存しないクリックに変更した。再実行では月・週の両方でフロントマターの日付だけが書き変わり、既存サンプルは移行なしで表示された。
+
+安定版での再実行（`bash tests/stable/run.sh`）:
+
+```text
+PASS 3.0.1 Gallery: all three legacy records and local cover elements rendered
+PASS 3.0.1 Table: Edge版が必要です; complete Space snapshot unchanged
+PASS 3.0.1 Board: Edge版が必要です; complete Space snapshot unchanged
+PASS 3.0.1 Calendar: Edge版が必要です; complete Space snapshot unchanged
+PASS 3.0.1 Create: injected second-write failure left the full Space unchanged
+PASS 3.0.1 Create: data-only hub and view pages saved; empty gallery loads after reload
+PASS 3.0.1 Create: lost acknowledgement listed the retained hub; no other files changed
+```
