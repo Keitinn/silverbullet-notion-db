@@ -548,13 +548,13 @@ function notionDB.relationContent(value, targets)
     if #labels > 0 then labels[#labels+1] = dom.text(", ") end
     local label = dom.text(relationLabel(path, targets[path]))
     if targets[path] then
-      labels[#labels+1] = dom.a {href="#",onclick=function(event)
+      labels[#labels+1] = dom.a {href="#",title=path,onclick=function(event)
         event.preventDefault()
         event.stopPropagation()
         editor.navigate(path)
       end,label}
     else
-      labels[#labels+1] = label
+      labels[#labels+1] = dom.span {title=path,label}
     end
   end
   return dom.span(labels)
@@ -855,6 +855,60 @@ local function viewConfig(view,db)
   return true
 end
 
+-- Keep the menu inside this widget. No shared selection state or global listeners.
+local function actionMenu(actions)
+  local trigger, panel
+  local nodes={}
+  local function close(restore)
+    panel.setAttribute("hidden","")
+    trigger.setAttribute("aria-expanded","false")
+    if restore then trigger.focus() end
+  end
+  local function show(index)
+    panel.removeAttribute("hidden")
+    trigger.setAttribute("aria-expanded","true")
+    nodes[index].focus()
+  end
+  trigger=dom.button {
+    type="button",["aria-label"]="View actions",title="View actions",
+    ["aria-haspopup"]="menu",["aria-expanded"]="false",
+    onclick=function()
+      if panel.hasAttribute("hidden") then show(1) else close(true) end
+    end,
+    onkeydown=function(e)
+      if e.key=="ArrowDown" or e.key=="ArrowUp" then
+        e.preventDefault();e.stopPropagation()
+        show(e.key=="ArrowUp" and #actions or 1)
+      end
+    end,
+    dom.text("…")
+  }
+  for i,item in ipairs(actions) do
+    local index, choice=i,item
+    nodes[i]=dom.button {type="button",role="menuitem",tabindex="-1",
+      onclick=function() close(true);choice.run() end,
+      onkeydown=function(e)
+        local key=e.key
+        if key=="Tab" then close(true);return end
+        local nextIndex
+        if key=="ArrowDown" then nextIndex=index%#actions+1
+        elseif key=="ArrowUp" then nextIndex=index==1 and #actions or index-1
+        elseif key=="Home" then nextIndex=1
+        elseif key=="End" then nextIndex=#actions
+        elseif key~="Escape" then return end
+        e.preventDefault();e.stopPropagation()
+        if nextIndex then nodes[nextIndex].focus() else close(true) end
+      end,
+      dom.text(item.label)}
+  end
+  panel=dom.div {class="notion-db-action-menu",["aria-label"]="View actions",role="menu",hidden="",nodes}
+  local group
+  group=dom.div {class="notion-db-menu-group",onfocusout=function(e)
+    if not e.relatedTarget or not group.contains(e.relatedTarget) then close(false) end
+  end,trigger,panel}
+  return group
+end
+
 function saved.controls(hub,dbTag,db,defs,selected,storageKey)
   local controls={class="notion-db-tabs",role="navigation",["aria-label"]="Database views"}
   for _,def in ipairs(defs) do
@@ -862,8 +916,9 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
     controls[#controls+1]=dom.button {type="button",["aria-current"]=id==selected.id and "page" or nil,
       onclick=function() clientStore.set(storageKey,id);editor.invokeCommand("Widgets: Refresh All") end,dom.text(name)}
   end
+  local actions={}
   local function action(label,mutate)
-    controls[#controls+1]=dom.button {type="button",onclick=function()
+    actions[#actions+1]={label=label,run=function()
       local ok,err=pcall(function()
         if readOnly() then error("This space is read-only") end
         local latest=hubViews(hub,dbTag)
@@ -883,7 +938,7 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
         editor.invokeCommand("Widgets: Refresh All")
       end)
       if not ok then editor.flashNotification(tostring(err),"error") end
-    end,dom.text(label)}
+    end}
   end
   local function newId(list)
     local ids={}
@@ -928,8 +983,11 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
       local moving=table.remove(list,i);table.insert(list,i+1,moving);return true
     end)
     action("View settings",function(list,i) return viewConfig(list[i],db) end)
-    if notionDB.edit then controls[#controls+1]=dom.button {type="button",
-      onclick=function() notionDB.edit.open(dbTag) end,dom.text("Columns and templates")} end
+    if notionDB.edit then actions[#actions+1]={label="Columns and templates",
+      run=function() notionDB.edit.open(dbTag) end} end
+    controls[#controls+1]=dom.button {type="button",["aria-label"]="Add view",title="Add view",
+      onclick=actions[1].run,dom.text("＋")}
+    controls[#controls+1]=actionMenu(actions)
   end
   return widget.htmlBlock(dom.div(controls))
 end
@@ -973,6 +1031,13 @@ local function readableWidths(columns)
     col.width = "minmax(" .. min .. "rem, 1fr)"
   end
   return columns
+end
+
+-- The underlying value stays intact for edit, sort and filter. Only the
+-- presentation is clipped; no URL is requested to display this field.
+local function compactField(value)
+  if type(value)~="string" or not (value:find("/",1,true) or value:find("\\",1,true)) then return value end
+  return dom.span {class="notion-db-path",title=value,dom.text(value)}
 end
 
 function notionDB.decorateTable(result)
@@ -1124,7 +1189,7 @@ function notionDB.render(dbTag, mode, view)
     })
   end
   local columns = {{label="Record",value=titleOf,type="text",sortable=true,filter=true,render=function(row)
-    return dom.button {type="button",class="notion-db-record-link", onclick=function() editor.navigate(row.name) end, dom.text(titleOf(row))}
+    return dom.button {type="button",class="notion-db-record-link",title=row.name, onclick=function() editor.navigate(row.name) end, dom.text(titleOf(row))}
   end}}
   for _, col in ipairs(shown) do
     local c = col
@@ -1138,6 +1203,8 @@ function notionDB.render(dbTag, mode, view)
       if c.kind == "relation" then
         local lookup = lookupFor(c.target)
         entry.render = function(row) return notionDB.relationContent(row[c.key],lookup) end
+      elseif c.kind=="text" or c.kind=="url" then
+        entry.render=function(row) return compactField(display(row,c)) end
       end
       columns[#columns+1] = entry
     end
@@ -1366,6 +1433,13 @@ command.define {
 .notion-db-form label { display: grid; gap: .15rem; }
 .notion-db-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .5rem; }
 .notion-db-tabs button[aria-current=page] { font-weight: 700; border-bottom: 2px solid currentColor; }
+.notion-db-menu-group { display: contents; }
+.notion-db-action-menu[hidden] { display: none; }
+.notion-db-action-menu:not([hidden]) {
+  display: flex; flex-wrap: wrap; flex: 1 0 100%; gap: .3rem; padding-block: .3rem;
+  border-block: 1px solid var(--ui-surface-border-color, currentColor);
+}
+.notion-db-action-menu button:focus-visible { outline: 2px solid var(--ui-accent-color, currentColor); }
 .notion-db-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
 .notion-db-card { border: 1px solid currentColor; border-radius: .45rem; overflow: hidden; }
 .notion-db-card img { width: 100%; height: 10rem; object-fit: cover; display: block; }
@@ -1373,7 +1447,20 @@ command.define {
 .notion-db-card button { width: 100%; text-align: left; padding: .65rem; }
 .notion-db-remote-cover { min-height: 5rem; }
 .notion-db-remote-cover-error { margin: .65rem; }
-.notion-db-table-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.notion-db-table-container {
+  width: 100%; max-width: 100%; min-width: 0; overflow-x: auto;
+  /* The local cover hides the shadow at the end and when every column fits. */
+  background-image: linear-gradient(to left, var(--ui-surface-background-color, Canvas) 65%, transparent),
+    linear-gradient(to left, color-mix(in srgb, currentColor 22%, transparent), transparent);
+  background-attachment: local, scroll;
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: 2.4rem 100%, 1.4rem 100%;
+}
+.notion-db-table-grid :is(.notion-db-path, .notion-db-record-link, .notion-db-relation-label) {
+  display: block; min-width: 0; max-width: 100%; overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal;
+}
 .notion-db-table-grid .sb-in-select-styled { min-width: 0; max-width: 100%; }
 .notion-db-table-grid .sb-in-select-trigger { min-width: 0; max-width: 100%; }
 .notion-db-table-grid .sb-table-head { white-space: nowrap; flex-wrap: nowrap; }
@@ -1820,4 +1907,156 @@ function M.addRecord(tag,dateKey,dateValue,defaults)
 end
 end
 
+```
+
+```space-lua
+-- priority: 6
+-- Only recognize the three literal formats shipped by this library. Compare
+-- strings in memory: never execute a candidate file or use its cached schema.
+do
+  local folder = "Library/Keitinn/Notion DB Generated/"
+  local function need(value, message)
+    if not value then error(message,0) end
+  end
+
+  local function signature(attrs, style)
+    local encoded, sample = style=="encoded", style=="sample"
+    local function quoted(s)
+      if encoded then
+        return 'encoding.utf8Decode(encoding.base64Decode("' .. encoding.base64Encode(s) .. '"))'
+      end
+      s=s:gsub('[%c"\\`]',function(c)
+        if c=='"' or c=='\\' then return '\\'..c end
+        return string.format("\\x%02x",string.byte(c))
+      end)
+      return '"'..s..'"'
+    end
+    local sep = sample and ", " or ","
+    local function list(items)
+      if encoded then table.sort(items) end
+      return "{"..table.concat(items,sep).."}"
+    end
+    local function item(i, text)
+      if encoded then return "["..tostring(i).."]="..text end
+      return text
+    end
+    local function scalar(v)
+      if v==nil then return "nil" end
+      if type(v)=="boolean" then return v and "true" or "false" end
+      if type(v)=="string" then return quoted(v) end
+      local options={}
+      for i,opt in ipairs(v) do options[i]=item(i,quoted(opt)) end
+      return list(options)
+    end
+    local columns={}
+    for index,c in ipairs(attrs.dbColumns) do
+      local parts={}
+      for _,key in ipairs({"key","label","kind","options","target","multiple","relation","field"}) do
+        if c[key]~=nil then
+          local prefix=sample and key.." = " or "["..quoted(key).."]="
+          parts[#parts+1]=prefix..scalar(c[key])
+        end
+      end
+      columns[index]=item(index,list(parts))
+    end
+    return "notionDB.register("..quoted(attrs.dbTag)..sep..list(columns)..sep..scalar(attrs.dbCover)..")"
+  end
+
+  local function read(path)
+    local raw=space.readPage(path)
+    if editor.getCurrentPage()==path then
+      need(raw==editor.getText(),"Unsaved changes: "..path)
+    end
+    return raw
+  end
+  local function inspect(path,slug)
+    local hub="Databases/"..slug
+    local raw, definition=read(path),read(hub)
+    local fm=definition:match("^%-%-%-\r?\n(.-)\r?\n%-%-%-\r?\n")
+    need(fm,"Missing frontmatter: "..hub)
+    local attrs=yaml.parse(fm)
+    local tagged=false
+    for _,t in ipairs(type(attrs.tags)=="table" and attrs.tags or {attrs.tags}) do
+      if t=="notion-db" then tagged=true end
+    end
+    need(tagged and attrs.dbTag=="notion-db/"..slug and type(attrs.dbColumns)=="table"
+      and #attrs.dbColumns>0,"Incomplete database: "..hub)
+    notionDB.validate(attrs.dbTag,attrs.dbColumns,attrs.dbCover)
+    local fenced=raw:gsub("\r\n","\n")
+    local line=fenced:match("^```space%-lua\n%-%- boot: true\n([^\n]+)\n```%s*$")
+    need(line and (line==signature(attrs,"zip") or line==signature(attrs,"sample")
+      or line==signature(attrs,"encoded")),"Unrecognized file or different definition: "..path)
+    return {path=path,hub=hub,raw=raw,definition=definition}
+  end
+
+  local function scan()
+    local plans,paths,issues,seen={},{},{},{}
+    for _,page in ipairs(space.listPages()) do
+      local name=type(page)=="table" and page.name or page
+      if type(name)=="string" and name:sub(1,#folder)==folder then
+        local slug=name:sub(#folder+1)
+        if slug:match("^[a-z0-9][a-z0-9%-]*$") then
+          need(not seen[name],"Duplicate generated path: "..name)
+          seen[name]=true
+          paths[#paths+1]=name
+        end
+      end
+    end
+    table.sort(paths)
+    for _,name in ipairs(paths) do
+      local ok,plan=pcall(inspect,name,name:sub(#folder+1))
+      if ok then plans[#plans+1]=plan
+      else issues[#issues+1]=name..".md" end
+    end
+    return plans,issues
+  end
+
+  local function current(p)
+    need(system.getMode()=="rw","Space is read-only")
+    need(read(p.hub)==p.definition and read(p.path)==p.raw,
+      "他の人が変更しました。開き直してください: "..p.path)
+  end
+
+  local function migrate()
+    need(system.getMode()=="rw","Space is read-only")
+    local plans,issues=scan()
+    local paths={}
+    for _,p in ipairs(plans) do paths[#paths+1]=p.path..".md" end
+    if #issues>0 then
+      editor.alert("No files deleted. Missing, changed, or unverifiable definitions:\n"..table.concat(issues,"\n")
+        .."\nRecognized files (also kept):\n"..table.concat(paths,"\n"))
+      return
+    end
+    if #paths==0 then editor.flashNotification("No legacy database files found."); return end
+    if not editor.confirm("Delete these old generated files? Validated database pages will be kept.\n"
+      ..table.concat(paths,"\n"),{destructive=true}) then return end
+    local synced=sync and sync.isEnabled and sync.performFileSync and sync.isEnabled()
+    for _,p in ipairs(plans) do
+      if synced then sync.performFileSync(p.hub..".md"); sync.performFileSync(p.path..".md") end
+      current(p)
+    end
+    local retained={}
+    for _,p in ipairs(plans) do
+      local ok=pcall(function()
+        current(p)
+        space.deletePage(p.path)
+        if synced then sync.performFileSync(p.path..".md") end
+        need(not space.pageExists(p.path),"Could not verify removal")
+      end)
+      if not ok then retained[#retained+1]=p.path..".md" end
+    end
+    if #retained>0 then
+      editor.alert("Could not remove or verify:\n"..table.concat(retained,"\n"))
+    else
+      editor.flashNotification("Removed "..#plans.." legacy database file(s). Reload SilverBullet.")
+    end
+  end
+  command.define {
+    name="Notion DB: Remove legacy generated files",requireMode="rw",opensInput=true,
+    run=function()
+      local ok,message=pcall(migrate)
+      if not ok then editor.flashNotification(tostring(message),"error") end
+    end,
+  }
+end
 ```
