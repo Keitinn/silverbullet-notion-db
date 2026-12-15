@@ -26,7 +26,7 @@ async function main() {
     await text("Column 3 key").fill("col_due");
     await text("Column 5 label").fill("Related");
     await text("Column 5 key").fill("col_related");
-    await text("Column 5 input").fill("demo");
+    await page.getByRole("combobox", {name: "Column 5 target database", exact: true}).selectOption("$self");
     await button("Create database").click();
     await button("Calendar").waitFor({timeout: 25000});
     await button("Add record").click();

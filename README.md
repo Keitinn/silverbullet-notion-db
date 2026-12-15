@@ -14,13 +14,20 @@ SilverBullet の Markdown ページで、Notion のようなデータベース�
 
 ## 使い方
 
-- **DBを作成:** **Notion DB: Create database** を実行し、名前、ID、列を入力します。列キーは `col_` で始め、ID は半角英小文字、数字、ハイフンを使います。データは `Databases/<id>` の定義ページと、`notion-db/<id>` タグを持つレコードページに保存されます。
+- **DBを作成:** **Notion DB: Create database** を実行し、名前、ID、列を入力します。選択肢・参照先DB・集計用リレーションは別々の欄に表示され、参照先は既存DBまたは作成中のDBから選べます。列キーは `col_` で始め、ID は半角英小文字、数字、ハイフンを使います。データは `Databases/<id>` の定義ページと、`notion-db/<id>` タグを持つレコードページに保存されます。
 - **Table:** 型付き列を編集、並べ替え、絞り込めます。集計列は読み取り専用です。
-- **Board:** 最初の選択肢列でカードを分類します。レーンの移動で元のレコードが更新されます。
+- **Board:** 初期状態では最初の選択肢・ステータス・チェック列でカードを分類します。ビューごとに **View settings** の `group` で変更できます。レーンの移動で元のレコードが更新されます。
 - **Calendar:** 初期値は最初の日付列です。`Calendar date column` で使う日付列を選べます。月・週を切り替え、ドラッグで元レコードの日付を移動します。
-- **Gallery:** レコードをカードで表示し、カードから元のページを開けます。表紙は指定したテキスト列の Space 内画像パスを使います。外部画像 URL と SVG は対象外です。
+- **Gallery:** レコードをカードで表示し、カードから元のページを開けます。表紙にはテキスト列または URL 列を指定できます。Space 内の画像は相対パスで指定します。外部画像 URL は手動で読み込み、Space 内の SVG は表紙として表示しません。
 - **リレーションと集計:** 別DBに属するレコードを参照します。件数、数値の合計、最新日付を表示できます。集計値は Markdown に書き戻さず、集計の連鎖は行いません。
 - **サンプル:** 実データを含まない [`examples/space/`](examples/space/) を空の検証用 Space にコピーします。先に `Library/` を導入し、再読み込み後にサンプルのトップページを開いてください。既存 Space へコピーする場合は同名ファイルを上書きしないでください。
+
+### 保存ビュー、列とテンプレート
+
+- DBのタブの横にある **Add view** で、名前と表示形式を選びます。**View settings** で絞り込み（複数指定はAND）、並び順、表示列、ボードの分類列、カレンダーの日付列を保存できます。名前の変更、複製、削除、左右への移動もできます。
+- **Columns and templates** から列・選択肢・テンプレートを管理します。レコードの値に影響する変更では、件数を確認してから適用します。列の型を変えるとき、変換できない値は、確認後に元の値を `notionDBPreviousValues`（同名の項目があれば連番付き）に退避し、対象のセルを空にします。
+- 数式の例: `[col_budget] * 2`、`[col_name] & " (draft)"`、`if([col_done], "Done", "Open")`、`daysBetween(today(), [col_due])`。計算結果は読み取り専用です。`[col_budget]` のように列キーで参照すると、列の表示名を変更しても式はそのまま動きます。
+- テンプレートを登録すると、レコードを追加するときに初期値と本文の雛形を選べます。
 
 ## Notion ZIP の取り込み
 
@@ -31,34 +38,39 @@ SilverBullet の Markdown ページで、Notion のようなデータベース�
 
 同一の Notion ID が確認できる場合だけ CSV と本文を対応付けます。元のビュー設定、型定義、数式、ロールアップは Notion の書き出しに含まれないため復元しません。Notion 本体や外部画像への接続は行いません。プレビューを確認してから、小さいエクスポートで試してください。
 
+## 表とギャラリーの表示
+
+表は本文幅の中で横にスクロールし、レコードの列が左端に残ります。リレーションは参照先の表示名を優先し、なければページ名を表示します。
+
+ギャラリーの外部画像は自動で読み込みません。`External image. Click to show.` を押したカードだけ外部サイトに画像を要求します。参照元 URL は送りませんが、相手側に IP アドレスなどの通信情報が伝わります。
+
 ## 画面例
 
-公式 Edge `1897d769` で実際に開いた画面です。データはすべて架空です。
+公式 Edge `1897d769` で撮影した架空のプロジェクトです。画像を選ぶと原寸で開けます。
 
-| 表示 | 実画面 |
-|---|---|
-| Table | [表と参照・集計](docs/screenshots/table.png) |
-| Board | [選択肢別のボード](docs/screenshots/board.png) |
-| Calendar | [月表示](docs/screenshots/calendar-month.png) · [週表示](docs/screenshots/calendar-week.png) |
-| Gallery | [ローカル画像のカード](docs/screenshots/gallery.png) |
+| 表示 | ライト | ダーク |
+|---|---|---|
+| 表 | [![表（ライト）](docs/screenshots/light-table.png)](docs/screenshots/light-table.png) | [![表（ダーク）](docs/screenshots/dark-table.png)](docs/screenshots/dark-table.png) |
+| ボード | [![ボード（ライト）](docs/screenshots/light-board.png)](docs/screenshots/light-board.png) | [![ボード（ダーク）](docs/screenshots/dark-board.png)](docs/screenshots/dark-board.png) |
+| カレンダー（月） | [![カレンダー（月）（ライト）](docs/screenshots/light-calendar-month.png)](docs/screenshots/light-calendar-month.png) | [![カレンダー（月）（ダーク）](docs/screenshots/dark-calendar-month.png)](docs/screenshots/dark-calendar-month.png) |
+| カレンダー（週） | [![カレンダー（週）（ライト）](docs/screenshots/light-calendar-week.png)](docs/screenshots/light-calendar-week.png) | [![カレンダー（週）（ダーク）](docs/screenshots/dark-calendar-week.png)](docs/screenshots/dark-calendar-week.png) |
+| ギャラリー | [![ギャラリー（ライト）](docs/screenshots/light-gallery.png)](docs/screenshots/light-gallery.png) | [![ギャラリー（ダーク）](docs/screenshots/dark-gallery.png)](docs/screenshots/dark-gallery.png) |
 
 ## 検証
 
 隔離した Space に架空データだけを入れ、Playwright で実際のライブラリの表示を開きます。既存の Space には接続しません。
 
 ```bash
-SB_BIN=/path/to/silverbullet tests/acceptance/run.sh
+export SB_BIN=/path/to/silverbullet
+bash tests/acceptance/run.sh
+bash tests/acceptance/run-phase-c.sh
+SB_PHASE_C=readonly bash tests/acceptance/run-phase-c.sh
+# 画面例を別ディレクトリに再生成する
+SB_PHASE_C=screenshots SB_SCREENSHOTS=./captures bash tests/acceptance/run-phase-c.sh
 ```
 
-Node.js と Playwright、および Chromium が必要です。必要に応じて `PLAYWRIGHT_MODULE`、`CHROMIUM`、`SB_PORT`、`SB_SCREENSHOTS` を指定してください。Notion ZIP プランナーのテストは `importer/` で`npm ci` で依存を導入し、`npm test` を実行します。
+Node.js と Playwright、および Chromium が必要です。必要に応じて `PLAYWRIGHT_MODULE`、`CHROMIUM`、`SB_PORT`、`SB_SCREENSHOTS` を指定してください。Notion ZIP プランナーのテストは `importer/` で `npm ci` を使って依存を導入し、`npm test` を実行します。
 
 ZIP の実ブラウザ検証には [`tests/import/run.sh`](tests/import/run.sh) を使用します（Python の Playwright が必要です）。成功・失敗・未実施の詳細は [検証記録](docs/verification.md) を参照してください。
 
 ライセンス: [MIT](LICENSE)
-
-### 保存ビュー、列とテンプレート
-
-- DBのタブの横にある **Add view** で、名前と表示形式を選びます。**View settings** で絞り込み（複数指定はAND）、並び順、表示列、ボードの分類列、カレンダーの日付列を保存できます。名前の変更、複製、削除、左右への移動もできます。
-- **Columns and templates** から列・選択肢・テンプレートを管理します。レコードの値に影響する変更は、件数を表示してから実行されます。
-- 数式の例: `[col_budget] * 2`、`[col_name] & " (draft)"`、`if([col_done], "Done", "Open")`、`daysBetween(today(), [col_due])`。計算結果は読み取り専用です。`[col_budget]` のように列キーで参照すると、列の表示名を変更しても式はそのまま動きます。
-- テンプレートを登録すると、レコードを追加するときに初期値と本文の雛形を選べます。
