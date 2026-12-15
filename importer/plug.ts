@@ -3,7 +3,10 @@ import { assertNoCollision, writeNewFiles } from "./write-plan.ts";
 declare function syscall(name:string,...args:unknown[]):Promise<unknown>;
 const view="notion-db-import";
 let nonce=0, active:{token:number;files:Change[]}|undefined, busy=false;
-export async function open(){await syscall("view.open",view);}
+export async function open(){
+  if (await syscall("system.getMode") !== "rw") throw Error("This space is read-only");
+  await syscall("view.open",view);
+}
 export function reset(){active=undefined;++nonce;}
 export async function preview(content:Uint8Array,rules:Parameters<typeof planZip>[1]){
   if(busy)throw Error("Import already in progress");
@@ -23,7 +26,8 @@ export async function apply(token:number){
     return "Imported "+done+" files. Open the database page to use its definition.";
   } finally {busy=false;}
 }
-export function panel(){
+export async function panel(){
+  if (await syscall("system.getMode") !== "rw") return { html: "<p>This space is read-only.</p>" };
   return {
     html:'<section aria-label="Notion ZIP import"><h2>Import Notion (Markdown &amp; CSV)</h2><label>ZIP file <input type="file" accept=".zip,application/zip"></label> <button type="button" id="cancel">Clear</button><p id="status" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><fieldset id="columns" hidden><legend>Types inferred from CSV; review before import</legend></fieldset><button type="button" id="review" disabled>Refresh preview</button> <button type="button" id="apply" disabled>Import these files</button><details id="details" hidden><summary>Destination files and warnings</summary><pre id="result" style="white-space:pre-wrap;overflow:auto;max-height:20em"></pre></details></section>',
     script:`
