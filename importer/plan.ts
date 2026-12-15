@@ -46,13 +46,6 @@ function infer(x:string[]):Kind {
   return !x.length?"text":x.every(isBool)?"check":x.every(isDate)?"date":x.every(isNum)?"number":x.every(isURL)?"url":"text";
 }
 function yaml(attrs:Record<string, unknown>,body:string){return ["---",...Object.entries(attrs).map(([a,b])=>a+": "+JSON.stringify(b)),"---","",body].join("\n")+"\n";}
-const luastr=(s:string)=>'"'+s.replace(/["\\\x00-\x1f\x60\x7f]/g,c=>c==='"'?'\\"':c==="\\"?"\\\\":"\\x"+c.charCodeAt(0).toString(16).padStart(2,"0"))+'"';
-function lua(x:unknown):string{
-  if(typeof x==="string")return luastr(x);
-  if(Array.isArray(x))return "{"+x.map(lua).join(",")+"}";
-  if(x&&typeof x==="object")return "{"+Object.entries(x).map(([k,v])=>"["+luastr(k)+"]="+lua(v)).join(",")+"}";
-  throw Error("Unsupported schema value");
-}
 // Keep ordinary Markdown, but disable live expressions, executable fences,
 // raw HTML and SilverBullet wiki links/transclusion in all imported source.
 export function inert(md:string):string {
@@ -142,7 +135,7 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
     return [{p,header,records,slug,tag,hub}];
   });
   function matchRecord(link:string){return isNotion(link)?recordIds.get(foundId(link)??""):undefined;}
-  for(const {p,header,records,slug,tag,hub} of tables){
+  for(const {p,header,records,tag,hub} of tables){
     const table=records.map(x=>x.row);
     const unattached=records.filter(x=>!x.id||!ids.get(x.id)).length;
     if(unattached&&pages.size) warnings.push(stem(p)+": "+unattached+" CSV record(s) have no verified Markdown ID; imported documents remain separate pages.");
@@ -170,7 +163,6 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
       changes.push({path:name,page:true,data:yaml({displayName:stem(p),...(view==="table"?{tags:["notion-db"],dbTag:tag,dbColumns:cols}:{})},body)});
     };
     viewPage(hub,"table");for(const v of ["Board","Calendar","Gallery"])viewPage(hub+"/Views/"+v,v.toLowerCase());
-    changes.push({path:"Library/Keitinn/Notion DB Generated/"+slug,page:true,data:"```space-lua\n-- boot: true\nnotionDB.register("+lua(tag)+","+lua(cols)+",nil)\n```\n"});
     records.forEach(({row,id,path},i)=>{
       const attrs:Record<string,unknown>={tags:[tag],displayName:row[0]||"Untitled"};
       for(const [j,col] of cols.entries()){

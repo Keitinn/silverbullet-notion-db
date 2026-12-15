@@ -11,7 +11,6 @@ Use **Notion DB: Create database** from the command palette. Markdown files rema
 
 ```space-lua
 -- priority: 5
--- boot: true
 
 notionDB = notionDB or {}
 notionDB.definitions = {}
@@ -41,12 +40,12 @@ local function props(c)
   return schema.string()
 end
 
-function notionDB.register(dbTag, columns, cover)
+local function validateDefinition(dbTag, columns, cover)
   if not tagSlug(dbTag) then error("Invalid Notion DB tag") end
   if type(columns) ~= "table" or #columns > 40 then error("Invalid column list") end
   local known, properties = {}, {}
   for _, c in ipairs(columns) do
-    if not validKey(c.key) or known[c.key] or type(c.label) ~= "string" or c.label == "" or #c.label > 160 then
+    if type(c) ~= "table" or not validKey(c.key) or known[c.key] or type(c.label) ~= "string" or c.label == "" or #c.label > 160 then
       error("Invalid or duplicate column")
     end
     if not (kinds[c.kind] or aggregates[c.kind]) then error("Unsupported column type") end
@@ -71,28 +70,62 @@ function notionDB.register(dbTag, columns, cover)
   if cover and (not known[cover] or not (known[cover].kind == "url" or known[cover].kind == "text")) then
     error("Cover must be a text or URL column")
   end
+  return {columns=columns, known=known, cover=cover}, properties
+end
+
+notionDB.validate = validateDefinition
+
+-- Kept for already-deployed generated pages and sample spaces. No new code is generated.
+function notionDB.register(dbTag, columns, cover)
+  local definition, properties = validateDefinition(dbTag, columns, cover)
   tag.define {name=dbTag, tagPage="Databases/" .. tagSlug(dbTag), schema={type="object",properties=properties}}
-  notionDB.definitions[dbTag] = {columns=columns, known=known, cover=cover}
+  notionDB.definitions[dbTag] = definition
   return notionDB.definitions[dbTag]
 end
 
-local function luaString(value)
-  return 'encoding.utf8Decode(encoding.base64Decode("' .. encoding.base64Encode(value) .. '"))'
+local function registerHub(path, attrs)
+  if type(attrs) ~= "table" then return end
+  local slug = tagSlug(attrs.dbTag)
+  if not slug or path ~= "Databases/" .. slug then return end
+  local isDefinition = false
+  for _, value in ipairs(type(attrs.tags) == "table" and attrs.tags or {attrs.tags}) do
+    if value == "notion-db" then isDefinition=true end
+  end
+  if not isDefinition then return end
+  return notionDB.register(attrs.dbTag, attrs.dbColumns, attrs.dbCover)
 end
 
-local function luaValue(value)
-  if type(value) == "string" then return luaString(value) end
-  if type(value) == "nil" then return "nil" end
-  if type(value) == "boolean" then return value and "true" or "false" end
-  if type(value) ~= "table" then error("Unexpected database definition") end
-  local parts = {}
-  for k,v in pairs(value) do
-    local key = type(k) == "number" and tostring(k) or luaString(k)
-    parts[#parts+1] = "[" .. key .. "]=" .. luaValue(v)
+function notionDB.refreshDefinitions()
+  local hubs = query[[from p = index.pages("notion-db")]]
+  for _, hub in ipairs(hubs) do
+    -- A malformed definition must not stop unrelated databases from loading.
+    pcall(registerHub, hub.name, hub)
   end
-  table.sort(parts)
-  return "{" .. table.concat(parts,",") .. "}"
 end
+
+function notionDB.getDefinition(dbTag)
+  local slug = tagSlug(dbTag)
+  if not slug then return end
+  if notionDB.definitions[dbTag] then return notionDB.definitions[dbTag] end
+  local path = "Databases/" .. slug
+  local ok, result = pcall(function()
+    local raw = space.readPage(path)
+    local fm = raw:match("^%-%-%-\r?\n(.-)\r?\n%-%-%-")
+    if fm then return registerHub(path, yaml.parse(fm)) end
+  end)
+  if ok then return result end
+end
+
+-- Indexing may still be in progress on a fresh client; the first view can also
+-- load its hub directly. The early boot sandbox cannot query the Space.
+pcall(notionDB.refreshDefinitions)
+event.listen {name="index:ready", run=notionDB.refreshDefinitions}
+
+local function supported(mode)
+  return mode == "gallery" or (type(widgets) == "table" and type(widgets[mode]) == "function")
+end
+
+notionDB.supported = supported
 
 local function readOnly()
   return system.getMode() ~= "rw"
@@ -113,6 +146,58 @@ local function hasPage(path)
   return space.pageExists(path)
 end
 
+-- Each snapshot is compared before compensation. Never remove a path that was
+-- present before this operation, a failed write, or a page whose bytes changed.
+function notionDB.createPages(pages)
+  if readOnly() then error("Space is read-only") end
+  local seen, created, pending = {}, {}, nil
+  for _, page in ipairs(pages) do
+    if seen[page.path] or hasPage(page.path) then error("Page already exists: " .. page.path) end
+    seen[page.path] = true
+  end
+  local ok, failure = pcall(function()
+    for _, page in ipairs(pages) do
+      if hasPage(page.path) then error("Page already exists: " .. page.path) end
+      pending = page.path
+      local meta = space.writePage(page.path, page.raw)
+      created[#created+1] = {path=page.path, raw=page.raw, meta=meta}
+      pending = nil
+    end
+  end)
+  if ok then return end
+  local leftovers = {}
+  if pending then
+    local checked, exists = pcall(hasPage, pending)
+    if not checked or exists then leftovers[#leftovers+1] = pending end
+  end
+  for index=#created,1,-1 do
+    local page = created[index]
+    local reverted = pcall(function()
+      local synced = sync and sync.isEnabled and sync.performFileSync and sync.isEnabled()
+      if synced then sync.performFileSync(page.path .. ".md") end
+      if not hasPage(page.path) then return end
+      if space.readPageWithMeta then
+        local current = space.readPageWithMeta(page.path)
+        if current.text ~= page.raw then error("Page changed") end
+        for _, key in ipairs({"created","lastModified"}) do
+          if page.meta and page.meta[key] and (not current.meta or current.meta[key] ~= page.meta[key]) then
+            error("Page revision changed")
+          end
+        end
+      elseif space.readPage(page.path) ~= page.raw then
+        error("Page changed")
+      end
+      space.deletePage(page.path)
+      if synced then sync.performFileSync(page.path .. ".md") end
+      if hasPage(page.path) then error("Page still exists after rollback") end
+    end)
+    if not reverted then leftovers[#leftovers+1] = page.path end
+  end
+  local message = tostring(failure)
+  if #leftovers > 0 then message=message .. "; could not roll back: " .. table.concat(leftovers, ", ") end
+  error(message)
+end
+
 function notionDB.create(name, slug, columns, cover)
   if readOnly() then error("Space is read-only") end
   if type(slug) ~= "string" or #slug > 48 or not slug:match("^[a-z0-9][a-z0-9%-]*$") then error("Use a short database ID with a-z, 0-9 and hyphens") end
@@ -123,12 +208,14 @@ function notionDB.create(name, slug, columns, cover)
   for _, pair in ipairs(viewNames) do
     if hasPage(viewPage(hub,pair[1],pair[2])) then error("A database view path already exists") end
   end
+  validateDefinition(dbTag, columns, cover)
+  local pages = {}
   for _, c in ipairs(columns) do
-    if c.kind == "relation" and c.target ~= dbTag and not notionDB.definitions[c.target] then error("Unknown relation target database: " .. c.target) end
+    if c.kind == "relation" and c.target ~= dbTag and not notionDB.getDefinition(c.target) then error("Unknown relation target database: " .. c.target) end
     if c.kind == "sum" or c.kind == "latest" then
       local rel
       for _, item in ipairs(columns) do if item.key == c.relation and item.kind == "relation" then rel=item end end
-      local target = rel and notionDB.definitions[rel.target]
+      local target = rel and notionDB.getDefinition(rel.target)
       local col = target and target.known[c.field]
       if not col and rel and rel.target == dbTag then
         for _, item in ipairs(columns) do if item.key == c.field then col=item end end
@@ -136,18 +223,16 @@ function notionDB.create(name, slug, columns, cover)
       if not col or col.kind ~= (c.kind == "sum" and "number" or "date") then error("Rollup target must be a " .. (c.kind == "sum" and "number" or "date") .. " column") end
     end
   end
-  local args = luaValue(dbTag) .. "," .. luaValue(columns) .. "," .. luaValue(cover)
-  notionDB.register(dbTag, columns, cover)
-  local function writeView(kind, label)
+  for _, pair in ipairs(viewNames) do
+    local kind, label = pair[1], pair[2]
     local attrs = {displayName=name .. (kind == "table" and "" or " · " .. label), dbTag=dbTag}
     if kind == "table" then attrs.tags={"notion-db"}; attrs.dbColumns=columns; attrs.dbCover=cover end
     local body = '# Database\n\n${notionDB.page("' .. hub .. '","' .. dbTag .. '","' .. kind .. '")}\n'
-    return object.createPage(viewPage(hub,kind,label), attrs, body)
+    local raw = "---\n" .. yaml.stringify(attrs):gsub("%s+$","") .. "\n---\n\n" .. body
+    pages[#pages+1] = {path=viewPage(hub,kind,label), raw=raw}
   end
-  object.createPage(generated, {}, "```space-lua\n-- boot: true\nnotionDB.register(" .. args .. ")\n```\n")
-  for i=2,#viewNames do writeView(viewNames[i][1],viewNames[i][2]) end
-  writeView("table","Table")
-  editor.reloadConfigAndCommands()
+  notionDB.createPages(pages)
+  notionDB.register(dbTag, columns, cover)
   return hub
 end
 
@@ -216,7 +301,8 @@ local function safeCover(value)
 end
 
 function notionDB.render(dbTag, mode)
-  local db = notionDB.definitions[dbTag]
+  if not supported(mode) then return "Edge版が必要です (SilverBullet Edge is required)." end
+  local db = notionDB.getDefinition(dbTag)
   if not db then return "Database schema is not loaded." end
   local rows = query[[from row = index.pages(dbTag)]]
   local state = "notion-db:" .. dbTag

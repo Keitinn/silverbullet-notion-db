@@ -1,26 +1,16 @@
 import { LIMIT, planZip, type Change } from "./plan.ts";
+import { assertNoCollision, writeNewFiles } from "./write-plan.ts";
 declare function syscall(name:string,...args:unknown[]):Promise<unknown>;
 const view="notion-db-import";
 let nonce=0, active:{token:number;files:Change[]}|undefined, busy=false;
 export async function open(){await syscall("view.open",view);}
 export function reset(){active=undefined;++nonce;}
-async function assertNoCollision(files:Change[]){
-  const existing=await syscall("space.listFiles") as {name:string}[];
-  const names=new Set(existing.map(x=>x.name.normalize("NFC").toLowerCase()));
-  for(const change of files){
-    const name=(change.path+(change.page?".md":"")).normalize("NFC").toLowerCase();
-    if(names.has(name))throw Error("Destination already exists: "+name);
-    // A file at an ancestor cannot be used as a folder.
-    let path=name;while(path.includes("/")){path=path.slice(0,path.lastIndexOf("/"));if(names.has(path))throw Error("Destination folder conflicts: "+path);}
-    names.add(name);
-  }
-}
 export async function preview(content:Uint8Array,rules:Parameters<typeof planZip>[1]){
   if(busy)throw Error("Import already in progress");
   const token=++nonce;active=undefined;
   const p=await planZip(content,rules);
   if(token!==nonce)throw Error("Superseded preview");
-  await assertNoCollision(p.changes);
+  await assertNoCollision(syscall, p.changes);
   if(token!==nonce)throw Error("Superseded preview");
   active={token,files:p.changes};
   return {token,writable:await syscall("system.getMode")==="rw",...{rowCount:p.rowCount,columns:p.columns,warnings:p.warnings.slice(0,100),warningCount:p.warnings.length,paths:p.changes.map(x=>x.path)}};
@@ -28,23 +18,14 @@ export async function preview(content:Uint8Array,rules:Parameters<typeof planZip
 export async function apply(token:number){
   if(!active||active.token!==token||busy)throw Error("A current preview is required");
   const plan=active;active=undefined;busy=true;
-  let done=0;
   try{
-    if(await syscall("system.getMode")!=="rw")throw Error("This space is read-only");
-    await assertNoCollision(plan.files);
-    for(const f of plan.files){
-      if(f.page)await syscall("space.writePage",f.path,f.data);
-      else await syscall("space.writeDocument",f.path,f.data);
-      done++;
-    }
-    return "Imported "+done+" files. Reload SilverBullet to activate the new DB schemas.";
-  } catch(e) {
-    throw Error("Import stopped after "+done+" writes. Existing files were not deliberately overwritten; inspect partial files before retrying. "+String(e));
+    const done=await writeNewFiles(syscall,plan.files);
+    return "Imported "+done+" files. Open the database page to use its definition.";
   } finally {busy=false;}
 }
 export function panel(){
   return {
-    html:'<section aria-label="Notion ZIP import"><h2>Import Notion (Markdown &amp; CSV)</h2><label>ZIP file <input type="file" accept=".zip,application/zip"></label> <button type="button" id="cancel">Clear</button><p id="status" role="status"></p><fieldset id="columns" hidden><legend>Types inferred from CSV; review before import</legend></fieldset><button type="button" id="review" disabled>Refresh preview</button> <button type="button" id="apply" disabled>Import these files</button><details id="details" hidden><summary>Destination files and warnings</summary><pre id="result" style="white-space:pre-wrap;overflow:auto;max-height:20em"></pre></details></section>',
+    html:'<section aria-label="Notion ZIP import"><h2>Import Notion (Markdown &amp; CSV)</h2><label>ZIP file <input type="file" accept=".zip,application/zip"></label> <button type="button" id="cancel">Clear</button><p id="status" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><fieldset id="columns" hidden><legend>Types inferred from CSV; review before import</legend></fieldset><button type="button" id="review" disabled>Refresh preview</button> <button type="button" id="apply" disabled>Import these files</button><details id="details" hidden><summary>Destination files and warnings</summary><pre id="result" style="white-space:pre-wrap;overflow:auto;max-height:20em"></pre></details></section>',
     script:`
       const el=id=>document.querySelector("#"+id), input=document.querySelector("input"), status=el("status"), apply=el("apply"), review=el("review"), fields=el("columns"), details=el("details");
       const call=(name,...args)=>syscall("system.invokeFunction","notion-db-import."+name,...args);

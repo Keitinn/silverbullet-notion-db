@@ -42,6 +42,11 @@ async function main() {
     assert.match(hub, /kind: relation\s+target: notion-db\/demo\s+multiple: false/);
     const record = await fs.readFile(path.join(base, "Databases/demo/Records/Fictional record.md"), "utf8");
     assert.match(record, /notion-db\/demo/);
+    await assert.rejects(fs.stat(path.join(base, "Library/Keitinn/Notion DB Generated")), {code: "ENOENT"});
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.getByText("優先度", {exact: true}).first().waitFor({timeout: 25000});
+    await button("Fictional record").first().waitFor({timeout: 12000});
+    console.log("PASS: reload discovered hub data without generated Library code.");
     console.log("PASS: no-Lua creation, Unicode schema, self relation, first record, and Calendar → Table tabs.");
   } finally {
     await browser.close();
