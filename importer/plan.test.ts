@@ -12,14 +12,18 @@ test("CSV BOM, quoted comma, quotes and newline",()=>{
   assert.throws(()=>parseCSV("x,y\nrow"));
   assert.throws(()=>parseCSV('a,b\n"bad'));
 });
-test("writes plan, typed fields, ordinary Markdown and trusted generated boot registration",async()=>{
+test("writes plan, typed fields, ordinary Markdown and data-only DB definition",async()=>{
   const result=await planZip(await fixture({"Archive/Team.md":"# Team\n\nPlain **text**.","Archive/Tasks.csv":"Title,Number,Done,Date,Site\r\nEmber,12.5,true,2026-12-15,https://example.com\nAsh,0,false,2026-12-16,https://example.org"}));
   assert.equal(result.rowCount,2);
   const record=String(result.changes.find(x=>x.path.includes("/Records/2-ash"))?.data);
   assert.match(record,/col_2_number: 0/);
   assert.match(record,/col_3_done: false/);
   assert.match(record,/col_4_date: "2026-12-16"/);
-  assert.match(String(result.changes.find(x=>x.path.startsWith("Library/"))?.data),/notionDB.register/);
+  assert.ok(result.changes.every(x=>x.path.startsWith("Databases/")));
+  const hub=String(result.changes.find(x=>x.path==="Databases/import-1-tasks")?.data);
+  assert.match(hub,/dbTag: "notion-db\/import-1-tasks"/);
+  assert.match(hub,/dbColumns: \[.*"kind":"number"/);
+  assert.doesNotMatch(hub,/space-lua|notionDB[.]register/);
   assert.match(String(result.changes.find(x=>x.path.includes("/Pages/"))?.data),/Plain \*\*text\*\*/);
 });
 test("explicit type override preserves malformed values",async()=>{

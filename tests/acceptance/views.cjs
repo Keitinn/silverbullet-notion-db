@@ -94,9 +94,54 @@ const out = process.env.SB_SCREENSHOTS
     const hub = await fs.readFile(path.join(process.env.SB_SPACE, 'Databases/fictional-created.md'), 'utf8')
     assert(hub.includes('notion-db/fictional-created'))
     assert(hub.includes('col_status'))
-    const generated = await fs.readFile(path.join(process.env.SB_SPACE, 'Library/Keitinn/Notion DB Generated/fictional-created.md'), 'utf8')
-    assert(generated.includes('notionDB.register('))
-    console.log('Creation form wrote a new database and schema; both loaded after page reload')
+    await assert.rejects(
+      fs.access(path.join(process.env.SB_SPACE, 'Library/Keitinn/Notion DB Generated/fictional-created.md')),
+      { code: 'ENOENT' }
+    )
+    await page.getByRole('button', { name: 'Add record', exact: true }).click()
+    await page.locator('input').filter({ visible: true }).last().fill('Sample record')
+    await page.keyboard.press('Enter')
+    const record = path.join(process.env.SB_SPACE, 'Databases/fictional-created/Records/Sample record.md')
+    for (let i = 0; i < 40; i++) {
+      if (await fs.access(record).then(() => true, () => false)) break
+      await new Promise(resolve => setTimeout(resolve, 100))
+    }
+    assert.match(await fs.readFile(record, 'utf8'), /notion-db\/fictional-created/)
+    console.log('PASS: data-only database loaded after reload and created a tagged record; no generated Library file')
+    await page.goto(process.env.SB_ACCEPTANCE_URL)
+    await page.getByRole('button', { name: 'Open database setup', exact: true }).click({ timeout: 25000 })
+    await page.getByRole('textbox', { name: 'Database name', exact: true }).fill('Fictional rollback test')
+    await page.getByRole('textbox', { name: 'Database ID', exact: true }).fill('fictional-rollback')
+    await page.getByRole('textbox', { name: 'Column 1 label', exact: true }).fill('Title')
+    const rollbackHub = path.join(process.env.SB_SPACE, 'Databases/fictional-rollback.md')
+    await page.exposeFunction('waitForWrittenFixture', async () => {
+      for (let i = 0; i < 60; i++) {
+        if (await fs.access(rollbackHub).then(() => true, () => false)) return
+        await new Promise(resolve => setTimeout(resolve, 200))
+      }
+      throw new Error('Fixture hub never reached server disk')
+    })
+    await page.evaluate(() => {
+      const space = client.space
+      const write = space.writePage
+      space.writePage = async function (name, ...args) {
+        if (name === 'Databases/fictional-rollback/Views/Board') {
+          await window.waitForWrittenFixture()
+          throw new Error('Injected second page write failure')
+        }
+        return write.call(this, name, ...args)
+      }
+    })
+    await page.getByRole('button', { name: 'Create database', exact: true }).click()
+    await page.getByText(/Injected second page write failure/).waitFor({ timeout: 18000 })
+    for (let i = 0; i < 75; i++) {
+      if (!(await fs.access(rollbackHub).then(() => true, () => false))) break
+      await new Promise(resolve => setTimeout(resolve, 200))
+    }
+    await assert.rejects(fs.access(rollbackHub), { code: 'ENOENT' })
+    await assert.rejects(fs.access(path.join(process.env.SB_SPACE, 'Databases/fictional-rollback/Views/Board.md')), { code: 'ENOENT' })
+    assert.match(await fs.readFile(record, 'utf8'), /notion-db\/fictional-created/)
+    console.log('PASS: injected second DB page write removed the first server file and preserved the existing record')
   } catch (error) {
     console.error((await page.locator('body').innerText()).slice(0, 6000));
     throw error;

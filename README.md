@@ -4,7 +4,7 @@ SilverBullet の Markdown ページで、Notion のようなデータベース�
 
 ## 対応する SilverBullet
 
-Space Lua、ネイティブの表・ボード・カレンダーが使える **Edge** が対象です。3.0.1 安定版は対象外です。調査時の基準は [72e7c3d](https://github.com/silverbulletmd/silverbullet/commit/72e7c3d72cdba8107796423bbe0518e811210a9b) です。検証に使った実行版はブラウザ検証の結果と区別して記録します。
+全機能には **Edge** が必要です。3.0.1 安定版でも DB 作成とギャラリー表示ができます。詳しくは[安定版の対応表](docs/verification.md#公式安定版-301)を参照してください。調査時の基準は [72e7c3d](https://github.com/silverbulletmd/silverbullet/commit/72e7c3d72cdba8107796423bbe0518e811210a9b) です。検証に使った実行版はブラウザ検証の結果と区別して記録します。
 
 ## 導入
 

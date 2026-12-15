@@ -38,12 +38,42 @@ with sync_playwright() as pw:
   frame.get_by_role("button",name="Clear",exact=True).click()
   select()
   expect(status).to_contain_text("Nothing has been written.")
+  # Tie the test to the real importer, worker, and storage path. Only the
+  # second new file is fault-injected; the first write and rollback are real.
+  page.evaluate("""() => {
+    const primitives = client.space.spacePrimitives
+    const realWrite = primitives.writeFile
+    window.restoreFixtureWrite = () => { primitives.writeFile = realWrite }
+    primitives.writeFile = function (name, ...args) {
+      if (name === "Databases/import-1-projects.md") {
+        throw new Error("Injected fixture write failure")
+      }
+      return realWrite.call(this, name, ...args)
+    }
+  }""")
+  frame.get_by_role("button",name="Import these files").click()
+  expect(status).to_contain_text("Injected fixture write failure",timeout=15000)
+  expect(status).to_contain_text("Rolled back 1 newly created file")
+  # A synced client can acknowledge rollback locally before the server
+  # finishes applying the deletion; allow the normal sync to settle.
+  for _ in range(75):
+    if not list(disk.glob("Databases/**/*.md")): break
+    page.wait_for_timeout(200)
+  assert not list(disk.glob("Databases/**/*.md")), [str(p.relative_to(disk)) for p in disk.glob("Databases/**/*.md")]
+  print("PASS production Notion ZIP: injected second-write failure rolled back the first file",flush=True)
+  page.evaluate("() => window.restoreFixtureWrite()")
+  frame.get_by_role("button",name="Clear",exact=True).click()
+  select()
+  expect(status).to_contain_text("Nothing has been written.")
   frame.get_by_role("button",name="Import these files").click()
   expect(status).to_contain_text("Imported",timeout=15000)
   page.wait_for_timeout(1800)
   paths=list(disk.glob("Databases/**/*.md"))
   assert any("This is ordinary Markdown." in p.read_text() for p in paths)
   assert any("Aurora" in p.read_text() and "25" in p.read_text() for p in paths)
+  assert not (disk/"Library"/"Keitinn"/"Notion DB Generated").exists()
+  assert 'dbTag: "notion-db/import-1-projects"' in (disk/"Databases"/"import-1-projects.md").read_text()
+  print("PASS production Notion ZIP: data-only database definition; no generated Library files",flush=True)
   print(f"PASS production Notion ZIP: checked CSV row and Markdown body in {len(paths)} written DB pages",flush=True)
   snapshot={p:p.read_bytes() for p in paths}
   frame.get_by_role("button",name="Clear",exact=True).click()

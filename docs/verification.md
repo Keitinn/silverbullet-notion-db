@@ -108,3 +108,105 @@ make: *** [Makefile:145: test] Error 1
 ```
 
 このため、本体全体のテストが全件成功するという完了条件は未達。ブラウザテストおよび画面撮影で使用したのは公式 Edge `1897d769` であり、固定コミットの実行版ではない。本体の修正・フォークはしていない。
+
+## フェーズA：未変更の本体テストの根拠
+
+本体の Git checkout を [`72e7c3d72cdba8107796423bbe0518e811210a9b`](https://github.com/silverbulletmd/silverbullet/commit/72e7c3d72cdba8107796423bbe0518e811210a9b) に固定。公式ソースアーカイブの検証値は SHA-256 `c97894d17b67d091a5cec6f6747fc941dc4941e2feca7944650539b0126afe7f`。依存を準備したテスト用展開先と同コミットの Git checkout を比較し、`git tracked paths: 2512, missing/different: 0` を確認した。拡張を配置・読み込みせず、Node.js 24.24.0 で以下を実行した。
+
+```sh
+# 作業場所は本体ソース、拡張のリポジトリではない
+TZ=UTC VITEST_MAX_WORKERS=2 CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0 timeout 540 make test
+TZ=UTC node node_modules/vitest/vitest.mjs run --maxWorkers=2 \
+  client/codemirror/widgets/block_directive.test.ts -t 'nothing to move past'
+```
+
+前回の全体実行は終了コード 2（上記「本体全体の再検証」参照）。同日の単独再実行は終了コード 1 で、同じテストの別アサーションで停止した。
+
+```text
+FAIL  client/codemirror/widgets/block_directive.test.ts > Move up / Move down > nothing to move past at the edges, past frontmatter, or nested
+AssertionError: expected false to be true // Object.is equality
+❯ client/codemirror/widgets/block_directive.test.ts:97:48
+Test Files  1 failed (1)
+     Tests  1 failed | 8 skipped (9)
+```
+
+今回の単独再実行は計16回とも終了コード 0 だった。
+
+```text
+Test Files  1 passed (1)
+     Tests  1 passed | 8 skipped (9)
+```
+
+以上は「拡張なしでも失敗した」根拠であり、本家 CI の失敗や本体コード上の根本原因は確認していない。再現は恒常的でない。今回の本体全体と Rust テストは未実行。
+
+### 公式安定版 3.0.1
+
+[公式 3.0.1 リリース](https://github.com/silverbulletmd/silverbullet/releases/tag/3.0.1) の Linux サーバー ZIP は GitHub Releases の値と SHA-256 が一致した（`daf4455383dbb90176c0abc7d70095b15dc88e71cf411cd29f0bcc56a7f08f14`）。実行結果: `silverbullet 3.0.1-0-g1a4e3ad6-2026-11-26T10-51-36Z`、Chromium 158.0.8127.0。
+
+| 機能 | 安定版 3.0.1 での結果 |
+| --- | --- |
+| 表（および標準表内のリレーション表示・ロールアップ） | 「Edge版が必要です」。表の操作は提供せず、切替前後のファイルが一致。 |
+| ボード | 「Edge版が必要です」。切替前後のファイルが一致。 |
+| カレンダー（月／週・ドラッグ） | 「Edge版が必要です」。切替前後のファイルが一致。 |
+| ギャラリー | 旧形式サンプルの3件とローカル画像3枚を表示。移行不要。 |
+| Notion ZIP 取り込み | プレビュー、途中失敗からの巻き戻し、確定、再取り込み時の衝突防止を実ブラウザで確認。 |
+| DB 作成フォーム | データのみの定義と表示ページを保存。再読込後に空のギャラリーを表示。 |
+
+```text
+PASS 3.0.1 Gallery: all three legacy records and local cover elements rendered
+PASS 3.0.1 Table: Edge版が必要です; complete Space snapshot unchanged
+PASS 3.0.1 Board: Edge版が必要です; complete Space snapshot unchanged
+PASS 3.0.1 Calendar: Edge版が必要です; complete Space snapshot unchanged
+PASS 3.0.1 Create: injected second-write failure left the full Space unchanged
+PASS 3.0.1 Create: data-only hub and view pages saved; empty gallery loads after reload
+PASS 3.0.1 Create: lost acknowledgement listed the retained hub; no other files changed
+```
+
+再現は `SB_BIN=/path/to/silverbullet-3.0.1 bash tests/stable/run.sh`。Node.js の Playwright と Chromium を用意する。未対応の表示を切り替える前後の Space 内全ファイルをパスと SHA-256 で比較する。
+
+
+設計変更前の複数ページ作成に対し、最初のハブがサーバーのディスクに書かれたことを確認後、2つ目の書込みに失敗を注入した。安定版はローカルのロールバックを経てもサーバーのファイルが15秒以上残った（`AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal`、余分なファイル `Databases/stable-check.md`）。この実測をもとに、同期ありの場合はファイル単位の同期を照合前と削除後に待つようにした。
+
+### 公式 Edge での複数表示と既存 DB
+
+```text
+Captured table
+Captured board
+Captured calendar-month
+Persisted calendar move: 2026-12-15
+Captured calendar-week
+Persisted calendar move: 2026-12-17
+Captured gallery
+PASS: data-only database loaded after reload and created a tagged record; no generated Library file
+PASS: injected second DB page write removed the first server file and preserved the existing record
+PASS: reload discovered hub data without generated Library code.
+PASS: no-Lua creation, Unicode schema, self relation, first record, and Calendar → Table tabs.
+```
+
+
+### ZIP と Lua の追加自動テスト
+
+`npm --prefix importer test`:
+
+```text
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+```
+
+`texlua tests/lua/phase-a.lua`:
+
+```text
+PASS Phase A Lua: create compensation, retained paths, collisions, read-only, stable guards, hub discovery and direct legacy read
+```
+
+`tests/import/run.sh` は公式安定版 3.0.1 と公式 Edge の両方で実行した。安定版でファイル単位同期を追加する前は、削除成功の表示後もサーバーにファイルが残った（`AssertionError: ['Databases/Notion Import/Pages/1-notes.md']`）。同期を追加した後の各実行の結果:
+
+```text
+PASS production Notion ZIP: preview wrote no database files
+PASS production Notion ZIP: empty select rejected during preview; nothing written
+PASS production Notion ZIP: injected second-write failure rolled back the first file
+PASS production Notion ZIP: data-only database definition; no generated Library files
+PASS production Notion ZIP: checked CSV row and Markdown body in 6 written DB pages
+PASS production Notion ZIP: replay detected existing destination and retained original bytes
+```
