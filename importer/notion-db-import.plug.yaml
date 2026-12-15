@@ -11,6 +11,7 @@ functions:
     path: ./plug.ts:open
     command:
       name: "Notion DB: Import ZIP"
+      requireMode: rw
   preview:
     path: ./plug.ts:preview
   reset:

@@ -1,0 +1,8 @@
+{
+  "name": "silverbullet-oidc-fixture",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node check.mjs" },
+  "devDependencies": { "oidc-provider": "9.16.1" }
+}

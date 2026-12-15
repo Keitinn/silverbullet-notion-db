@@ -440,3 +440,85 @@ PASS: read-only visuals and click-to-load preserve source and cannot add records
 ```
 
 テスト修正中は補助関数と引数の名前衝突（`TypeError: action is not a function`）、索引更新でメニュー要素が再描画された場合の `locator.click: Timeout 12000ms exceeded.` があった。補助関数を改名し、クリック前にメニューが消えた場合は開き直すようにした。安定版3.0.1の `bash tests/stable/run.sh` では、並列実行時に故意の失敗後に `Databases/stable-check.md` が残り、単独再試行では `page.waitForURL: Timeout 30000ms exceeded.`。同じテストの次の単独実行は7項目すべて成功（終了コード0）。安定版のタイミング依存の原因は未特定で、判定条件や削除処理は変更していない。
+
+<a id="multi-b"></a>
+
+## 複数人対応 B：ロール・同時編集・ローカルOIDC
+
+### 3つのブラウザコンテキスト（成功）
+
+Node.js 24、Playwright、Chromium と公式 Edge `1897d769` を使用。テスト用の非公開スペースに架空の管理者を初期セットアップで作成し、`/.dashboard` の **Users → Create user** で編集者と閲覧者を作成。**Spaces → Atlas Lab の設定 → Access** で権限を保存し、リロード後に3者の設定を再確認した。管理者・編集者・閲覧者はそれぞれ独立したブラウザコンテキストでログインした。画面、閲覧者の通常のファイルAPI、保存先の Markdown を照合した。
+
+```sh
+SB_BIN=/path/to/silverbullet PLAYWRIGHT_MODULE=/path/to/node_modules/playwright \
+  CHROMIUM=/path/to/chromium SB_SCREENSHOTS=/path/to/test-shots \
+  bash tests/multi-user/run.sh
+```
+
+終了コード 0。以下は標準出力（競合マーカーの順序は変動し得る）。
+
+```text
+Setup complete: admin "atlas-admin" created
+Space "Atlas Lab" created at "/"
+PASS dashboard membership: admin read/write
+PASS dashboard membership: editor read/write
+PASS dashboard membership: viewer read-only
+PASS viewer: no cell editors, drag handles, DB creation, view/column controls or ZIP import; editor commands present
+PASS viewer: API PUT HTTP 403, no file created
+Captured viewer in light and dark
+PASS live sync: editor budget 143 visible to admin and viewer without reload
+PASS concurrent different columns: Budget=175, Estimate=25 on disk and in third browser; Markdown body preserved
+Captured concurrent in light and dark
+OBSERVED concurrent same column: 190 vs 201; ["<<<<<<< SB","col_budget: 190","||||||| SB BASE","col_budget: 175","=======","col_budget: 201",">>>>>>> SB"]
+OBSERVED native conflict markers; viewer table contains record: false
+```
+
+`examples/space` のコピーに比較用の数値列 Estimate を加え、同じ Orchid Atlas のセルを2人がそれぞれ開き、入力欄の値を照合してから Enter を並列送信した。1回目は管理者が Budget、編集者が Estimate を変更し、3人目の画面と元の Markdown で両方の変更を確認した。2回目は両画面で同じ初期値175を確認後、同じ列に190と201を設定した。これらの値と元の値175が本体の競合マーカーに残り、この時点でそのレコードは閲覧者の表に出なかった。これはファイルの消失ではない。該当ページを開き、双方の値を確認して競合を解決する必要がある。保存の順序や通信状況により、常にマーカーが出る保証はない。
+
+### OIDC（成功）
+
+[手順書のテスト](multi-user-setup.md#4-google-を使わずにテストする)を公式 Edge と安定版 3.0.1 のそれぞれで実施。本体を変更せず、ループバック上のテスト発行者を管理画面から有効化した。実行時にキーを生成する `oidc-provider` をテストだけで利用し、[ライセンス](../THIRD_PARTY_NOTICES.txt)を記録した。
+
+```text
+PASS OIDC: Dashboard saved, tested and enabled the loopback issuer
+PASS OIDC: a provisioned SSO member opened the private space
+PASS OIDC: unprovisioned identity denied; private space HTTP 401
+```
+
+### 失敗と再試行・未実行
+
+- 初期版では閲覧者のコマンド一覧に `Notion DB: Import ZIP` が出た。読み書き可能な場合だけ表示し、パネルを開く際にも判定するように変更した。変更後の `npm --prefix importer test` は `tests 16`、`pass 16`、`fail 0`。既存の `tests/import/run.sh` で通常取り込みを再検証し、`PASS production Notion ZIP: injected second-write failure rolled back the first file` ほか6項目を確認した。
+- 初回の管理画面やパレットのセレクターと OIDC 設定画面の操作待ちがタイムアウトした。実画面に合わせて対象と待機を修正。再描画で入力欄が外れることもあったため、両者の状態を確認し、同一列の試行前に両者を再読込した。閲覧者への反映は再読み込みなしで検証した。
+- 本物の Google アカウント・Google Cloud・Google 固有のドメイン設定、外部 HTTPS・Caddy、実サーバーへのデプロイ、バックアップ復元、アップデートは未実行。本体全体の `make test`、Rust、Library Manager もこのフェーズでは実行していない。
+
+### 拡張の回帰テスト（成功）
+
+同じ製品ファイルで以下を実行した。各スクリプトの終了コードは 0。Edge が対象だが、`tests/stable` は 3.0.1、`tests/import` は Edge と 3.0.1 の両方で実行した。
+
+- `npm --prefix importer test`、`texlua tests/lua/{phase-a,run-formula,saved-views.test}.lua`（Lua は各ファイルを個別実行）
+- `bash tests/acceptance/run.sh`、`bash tests/acceptance/run-saved.sh`、`bash tests/acceptance/run-phase-c.sh`（通常と `SB_PHASE_C=readonly`）
+- `bash tests/lua/run-form.sh`、`bash tests/lua/run-edit.sh`、`bash tests/phase-b/run.sh`（通常と `QA_READ_ONLY=1`）
+- `texlua tests/migration/boundary.lua`、`bash tests/migration/run.sh`、`bash tests/import/run.sh`、`bash tests/stable/run.sh`
+
+出力抜粋：
+
+```text
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+PASS Phase A Lua: create compensation, retained paths, collisions, read-only, stable guards, hub discovery and direct legacy read
+PASS formula and status: 33 equality checks plus cycle, ambiguous, unknown, and invalid status checks
+PASS saved views: typed AND, stable sort, empty or bad values, name/ID collision, calendar/board validation, read-only no writes
+PASS migration: read-only, empty, duplicate, missing or unequal schemas, extra content and unknown files fail closed
+PASS: data-only database loaded after reload and created a tagged record; no generated Library file
+PASS view actions: compact tabs, keyboard navigation, escape restores focus, keyboard selection
+PASS: a formula cell error leaves a neighboring calculation readable
+PASS: read-only visuals and click-to-load preserve source and cannot add records
+PASS Phase B: displayed-column setting hides unselected fields in the table
+PASS Phase B: read-only space renders and switches views, mutation actions absent, hub unchanged
+PASS: reload discovered hub data without generated Library code.
+PASS: column edit planning, defaults, conflicts, conversion counts and false checkbox.
+PASS migration: four legacy pages listed; Cancel preserved the entire Space
+PASS production Notion ZIP: preview wrote no database files
+PASS 3.0.1 Gallery: all three legacy records and local cover elements rendered
+```

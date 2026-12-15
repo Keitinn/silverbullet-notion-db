@@ -85,3 +85,14 @@ ZIP の実ブラウザ検証には [`tests/import/run.sh`](tests/import/run.sh) 
 3. `Library/Keitinn/Notion DB Generated/` 直下の旧生成ページと、対応する `Databases/<ID>.md` の定義を照合した一覧を確認します。削除する場合だけ **Ok** を選んで再読み込みします。**Cancel** は何も変更しません。
 
 定義不足、手動で変更したコード、列の不一致などがあれば一括削除を中止します。DB本体やレコードを削除するコマンドではありません。問題がある場合は削除を急がず、先に対応する定義ページを確認してください。
+
+## 複数人で使う
+
+[サーバーを準備する](docs/deploy.md) → [管理者・編集者・閲覧者と Google ログインを設定する](docs/multi-user-setup.md)。認証・権限・同期は SilverBullet 本体を利用します。DBごとに閲覧者を分ける場合は、DB定義・レコード・添付をアクセス制限した別スペースに置きます。ビューのフィルターは権限ではありません。
+
+閲覧者の表には編集操作が出ません。下の同時編集例では、管理者が Budget を 175、編集者が Estimate を 25 に変更し、同じレコードの両方の値が閲覧者の画面に残りました。同じセルの競合では、フロントマターに競合マーカーが残り、レコードが表から消える場合があります。DBから作り直さず、元のMarkdownを開いて両方の値を比較し、解決してください。[実測結果と注意点](docs/verification.md#multi-b)
+
+| 画面 | ライト | ダーク |
+| --- | --- | --- |
+| 閲覧者 | ![閲覧者の表、ライト](docs/screenshots/multi-viewer-light.png) | ![閲覧者の表、ダーク](docs/screenshots/multi-viewer-dark.png) |
+| 同じレコードの別々の列を同時編集した後 | ![同時編集後、ライト](docs/screenshots/multi-concurrent-light.png) | ![同時編集後、ダーク](docs/screenshots/multi-concurrent-dark.png) |
