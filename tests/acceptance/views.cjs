@@ -117,8 +117,10 @@ const out = process.env.SB_SCREENSHOTS
       { code: 'ENOENT' }
     )
     await page.getByRole('button', { name: 'Add record', exact: true }).click()
-    await page.locator('input').filter({ visible: true }).last().fill('Sample record')
-    await page.keyboard.press('Enter')
+    // The frontmatter editor can also expose a visible input before the dialog opens.
+    const titlePrompt = page.locator('.sb-prompt-input')
+    await titlePrompt.fill('Sample record')
+    await titlePrompt.press('Enter')
     const record = path.join(process.env.SB_SPACE, 'Databases/fictional-created/Records/Sample record.md')
     for (let i = 0; i < 40; i++) {
       if (await fs.access(record).then(() => true, () => false)) break
