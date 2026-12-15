@@ -4,7 +4,7 @@
 
 ## 結論
 
-**Edge を初期対象とする Space Lua ライブラリを推奨する。** データベースは Markdown のページ群として保持し、表・ボード・カレンダーは本体ウィジェットを使う。独自実装は、操作を統合する作成フォームとタブ、ギャラリーの不足分、複数 DB の参照・集計、Notion ZIP 取り込みに限る。ZIP 取り込みだけは、ファイルの読み込み前にサイズを判定し、選択を取り消せるサンドボックス付き TypeScript プラグのパネルを第一候補とする。解析と書き込みを分け、公開 API でのデータ受け渡しと権限確認が成立した場合に限り採用する。ZIP が理由で日常操作までプラグの iframe に移さない。
+**Edge を初期対象とする Space Lua ライブラリを推奨する。** データベースは Markdown のページ群として保持し、表・ボード・カレンダーは本体ウィジェットを使う。独自実装は、操作を統合する作成フォームとタブ、ギャラリーの不足分、複数 DB の参照・集計、Notion ZIP 取り込みに限る。ZIP 取り込みだけは、ファイルの読み込み前にサイズを判定し、選択を取り消せるTypeScript プラグの iframe パネルを第一候補とする。解析と書き込みを分け、公開 API でのデータ受け渡しと権限確認が成立した場合に限り採用する。ZIP が理由で日常操作までプラグの iframe に移さない。
 
 3.0.1 には Workbench/Data のスキーマ編集とページテンプレート作成があるが、表・ボード・カレンダーは CHANGELOG 上では Edge の追加機能。全機能を 3.0.1 向けに再実装しない。フェーズ1で対象コミットを固定し、起動時の API 検査を作る。必要な API がなければ対応版の案内を出し、データを書かない。
 
@@ -18,7 +18,7 @@
 | [Live Object Edit](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Features/Live%20Object%20Edit.md) / [object API](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Reference/API/object.md) | 編集元に戻らずオブジェクトを編集できる。API は既存の frontmatter を更新し、作成もできる。 | **既存で済む。** 元オブジェクトの参照を保持し、一列の更新に既存 API を使う。DB 作成の一括操作や参照先候補の絞り込みは別途必要。 |
 | [タグのスキーマ](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Reference/Concepts/Schema.md) / [Workbench/Data](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Features/Workbench/Data.md) | JSON Schema ベースの型・列定義、enum、ref、検証。Workbench で編集しテンプレートを作成できる。 | タグ・列定義は **既存で済む**。新規 DB の名前・列・参照先をまとめて入力し、タブ付きページまで作るフォームだけを追加。 |
 | [query](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Reference/Space%20Lua/Integrated%20Query.md) / [Query Widgets](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/libraries/Library/Std/Widgets/Query%20Widgets.md) | タグ付きページの抽出、選択、絞り込み、並べ替え、グループ化・集計。Edge の Workbench に表示形式を追加可能。 | 抽出・グループ集計の基盤は **既存で済む**。スキーマで宣言する別 DB への参照・行単位のロールアップまでは自動化されない。汎用 SQL や独自インデクサーは不要。 |
-| [ビュー](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Reference/API/view.md) / [プラグの view パネル](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/plug-api/types/manifest.ts) | Space Lua の view と、プラグのサンドボックス化 HTML パネル。後者はモーダル・左右/下のドック、タブ、編集中ページへの追従を宣言可。 | 作成フォームは Lua の `view.define` のモーダルと DOM 入力を第一候補とする。ZIP 選択にはプラグのパネルを検証する。平坦な content にライブ/サンドボックス widget は返せない。プラグの iframe にも既存ウィジェットを直接埋め込まず、DB タブと表示はページ側に保つ。 |
+| [ビュー](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Reference/API/view.md) / [プラグの view パネル](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/plug-api/types/manifest.ts) | Space Lua の view と、プラグの iframe HTML パネル。後者はモーダル・左右/下のドック、タブ、編集中ページへの追従を宣言可。 | 作成フォームは Lua の `view.define` のモーダルと DOM 入力を第一候補とする。ZIP 選択にはプラグのパネルを検証する。平坦な content にライブ/サンドボックス widget は返せない。プラグの iframe にも既存ウィジェットを直接埋め込まず、DB タブと表示はページ側に保つ。 |
 
 ## コミュニティとの重複
 
@@ -54,10 +54,11 @@
 
 [Notion のエクスポート](https://www.notion.com/help/export-your-content) と [リレーション・ロールアップの FAQ](https://www.notion.com/help/relations-and-rollups#faqs) を対象とする。CSV の名前やセル内容だけでは元の列型、選択肢、ビュー、数式、ロールアップ定義は復元できない。リレーションもテキスト URL として出力され、自動で元通りにならない。
 
-- サンドボックス付きプラグパネルのファイル入力で、読み込み前に `File.size` を確認する。キャンセル時は読み込み・書き込みゼロで元の画面に戻す。CSV と Markdown の対応を一意に確認できる ID・リンクから決める。同名だけで紐付けない。CSV 値は本文とは分け、Markdown 本文がない行もページ化する。見出し、BOM、改行を含む引用セル、空値、重複名を処理する。型は推定を見せて変更可能にし、日付や画像など不確かな変換は黙って適用しない。
+- iframe 自体はブラウザのオリジン分離境界ではない。パネルの HTML・スクリプトは固定し、輸入元の値はテキストとしてのみ描画する。ZIP の解析と書き込み判定は公開 syscall を経由してプラグの Worker で行う。
+- プラグの iframe パネルのファイル入力で、読み込み前に `File.size` を確認する。キャンセル時は読み込み・書き込みゼロで元の画面に戻す。CSV と Markdown の対応を一意に確認できる ID・リンクから決める。同名だけで紐付けない。CSV 値は本文とは分け、Markdown 本文がない行もページ化する。見出し、BOM、改行を含む引用セル、空値、重複名を処理する。型は推定を見せて変更可能にし、日付や画像など不確かな変換は黙って適用しない。
 - 同梱エクスポート内で検証できた ID のみリレーションを再接続する。見つからない対象、曖昧な ID、リレーション型未指定、ロールアップの元定義不在は警告し、原値を残せる。外部へ Notion URL や添付を取得しに行かない。添付対応は、許可済みの種類・サイズで同梱された画像に限定し、相対リンクを新しい安全な名前に付け替える。未対応添付はプレビューに出す。
 - ZIP のエントリー数と圧縮前後のバイト数に上限を設け、絶対パス・親参照・シンボリックリンク・衝突・ネスト ZIP を拒否。出力先は通常ページ/添付専用のフォルダとし、`Library/` や設定には書き込まない。輸入元の実行可能な Space Lua・Space Style・テンプレートや式を実行させないように、保存前に無害化しプレビューに知らせる。
-- ドライラン時には書き込みゼロ。実行直前に衝突を再確認し、既存ファイルの上書きはしない。展開をメモリ上で制限し、部分失敗は記録して再開可能にする。削除ロールバックをする場合も、この実行で作った未変更ファイルだけを対象とする。フェーズ1で、サンドボックス内のファイル選択、読み込み前のサイズ制限、キャンセル、公開 API を使ったバイナリ受け渡し、書き込み権限を検証する。標準の [`editor.uploadFile` 実装](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/client/plugos/syscalls/editor.ts#L638-L690) は全体を読み込んでから [`content: Uint8Array`](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/plug-api/types/client.ts#L100-L104) を返し、キャンセルでは入力を取り除くだけで Promise が完了しない。この固定版では採用しない。安全な上限とキャンセルが確認できる版に限って代替候補とする。
+- ドライラン時には書き込みゼロ。実行直前に衝突を再確認し、既存ファイルの上書きはしない。展開をメモリ上で制限し、部分失敗は記録して再開可能にする。削除ロールバックをする場合も、この実行で作った未変更ファイルだけを対象とする。フェーズ1で、iframe 内のファイル選択、読み込み前のサイズ制限、キャンセル、公開 API を使ったバイナリ受け渡し、書き込み権限を検証する。標準の [`editor.uploadFile` 実装](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/client/plugos/syscalls/editor.ts#L638-L690) は全体を読み込んでから [`content: Uint8Array`](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/plug-api/types/client.ts#L100-L104) を返し、キャンセルでは入力を取り除くだけで Promise が完了しない。この固定版では採用しない。安全な上限とキャンセルが確認できる版に限って代替候補とする。
 
 ## フェーズ・テスト・停止条件
 

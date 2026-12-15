@@ -1,0 +1,19 @@
+name: notion-db-import
+functions:
+  panel:
+    path: ./plug.ts:panel
+    view:
+      name: notion-db-import
+      title: Notion ZIP import
+      dock: modal
+      modalSize: large
+  open:
+    path: ./plug.ts:open
+    command:
+      name: "Notion DB: Import ZIP"
+  preview:
+    path: ./plug.ts:preview
+  reset:
+    path: ./plug.ts:reset
+  apply:
+    path: ./plug.ts:apply

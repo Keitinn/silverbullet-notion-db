@@ -1,0 +1,10 @@
+node_modules/
+importer/dist/
+*.map
+*.log
+.env
+.env.*
+tests/acceptance/screenshots/
+test-results/
+playwright-report/
+.DS_Store
