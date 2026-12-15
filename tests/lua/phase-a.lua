@@ -62,6 +62,9 @@ assert(notionDB.create("Other","other",cols)=="Databases/other")
 for name in pairs(pages) do assert(not name:match("^Library/")) end
 pages["Databases/legacy"]="---\nanything: fixture\n---\n"
 assert(notionDB.getDefinition("notion-db/legacy"))
+-- A stale already-installed generated page cannot overwrite a data hub.
+notionDB.register("notion-db/legacy",cols)
+assert(#notionDB.definitions["notion-db/legacy"].columns==0)
 indexed={{name="Databases/indexed",tags={"notion-db"},dbTag="notion-db/indexed",dbColumns=cols},
   {name="Databases/broken",tags={"notion-db"},dbTag="notion-db/broken",dbColumns={{kind="invalid"}}}}
 listeners["index:ready"]()

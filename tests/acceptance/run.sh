@@ -21,6 +21,8 @@ cp -R "$repo/examples/space/." "$SB_SPACE/"
 cat >> "$SB_SPACE/index.md" <<'PAGE'
 
 ${widgets.commandButton("Open database setup", "Notion DB: Create database")}
+
+${"Synthetic indexed rows: " .. tostring(#query[[from p = index.pages("notion-db/fictional-studio")]])}
 PAGE
 "$SB_BIN" setup --admin "$SB_ACCEPTANCE_USER:$SB_ACCEPTANCE_PASSWORD" --space "Synthetic acceptance" --space-folder "$SB_SPACE" "$space_root/data"
 SB_UPDATE_CHECK=0 "$SB_BIN" --hostname 127.0.0.1 --port "${SB_PORT:-37447}" "$space_root/data" > "$space_root/server.log" 2>&1 &

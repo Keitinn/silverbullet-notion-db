@@ -20,6 +20,7 @@ const out = process.env.SB_SCREENSHOTS
     await page.locator('input[name=username]').fill(process.env.SB_ACCEPTANCE_USER)
     await page.locator('input[name=password]').fill(process.env.SB_ACCEPTANCE_PASSWORD)
     await page.getByRole('button', { name: 'Sign in' }).click()
+    await page.getByText('Synthetic indexed rows: 3', { exact: true }).waitFor({ timeout: 25000 })
     await page.getByText('Fictional Studio Projects', { exact: true }).click({ timeout: 25000 })
     const tabs = page.getByRole('navigation', { name: 'Database views' })
     const change = async (name, selector) => {
@@ -45,11 +46,30 @@ const out = process.env.SB_SCREENSHOTS
     async function drag(from, to) {
       await from.waitFor({ timeout: 8000 })
       await to.waitFor({ timeout: 8000 })
-      const a = await from.boundingBox(), z = await to.boundingBox()
-      assert(a && z, 'Both drag endpoints must be visible')
-      await page.mouse.move(a.x + a.width - 7, a.y + Math.floor(a.height / 2))
+      const anchor = from.locator('a[data-ref][draggable="false"]')
+      // Indexed row/overlay updates can rerender the calendar after the first drag.
+      // Wait for an attached, stable pair rather than using geometry from a detached node.
+      const box = async () => JSON.stringify([await anchor.boundingBox({ timeout: 2000 }), await to.boundingBox({ timeout: 2000 })])
+      let a, z
+      for (let attempt = 0; attempt < 10; attempt++) {
+        try {
+          await anchor.scrollIntoViewIfNeeded({ timeout: 8000 })
+          await to.scrollIntoViewIfNeeded({ timeout: 8000 })
+          const before = await box()
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+          const after = await box()
+          if (before !== after) continue
+          ;[a, z] = JSON.parse(after)
+          if (a && z) break
+        } catch (error) {
+          if (!String(error).includes('not attached to the DOM')) throw error
+        }
+      }
+      assert(a && z, 'Both drag endpoints must be visible and stable')
+      await page.mouse.move(a.x + Math.max(2, Math.floor(a.width / 3)), a.y + Math.floor(a.height / 2))
       await page.mouse.down()
       await page.mouse.move(z.x + z.width / 2, z.y + Math.min(z.height / 2, 25), { steps: 25 })
+      await page.mouse.move(z.x + z.width / 2 + 2, z.y + Math.min(z.height / 2, 25))
       await page.mouse.up()
     }
     async function assertDate(expected) {
@@ -71,7 +91,7 @@ const out = process.env.SB_SCREENSHOTS
     const week = page.locator('.sb-cal-week')
     await week.waitFor()
     await shot('calendar-week')
-    await drag(week.locator('.sb-cal-card').filter({ hasText: 'Orchid Atlas' }).first(), week.locator('.sb-cal-week-col-compact[data-date="2026-12-17"]'))
+    await drag(week.locator('.sb-cal-week-col-compact[data-date="2026-12-15"] .sb-cal-card').filter({ hasText: 'Orchid Atlas' }).first(), week.locator('.sb-cal-week-col-compact[data-date="2026-12-17"]'))
     await assertDate('2026-12-17')
     await change('Gallery', '.notion-db-gallery')
     await page.locator('.notion-db-gallery').getByRole('button', { name: 'Orchid Atlas' }).waitFor()
@@ -80,9 +100,7 @@ const out = process.env.SB_SCREENSHOTS
     await page.locator('.notion-db-gallery').getByRole('button', { name: 'Orchid Atlas' }).click()
     await label('Fictional sample project. Preserve this body.').waitFor()
     await page.keyboard.press('Control+Slash')
-    await page.keyboard.type('Notion DB: Create database')
-    await label('Notion DB: Create database').first().waitFor({ timeout: 10000 })
-    await page.keyboard.press('Enter')
+    await label('Notion DB: Create database').first().click({ timeout: 10000 })
     await page.getByRole('textbox', { name: 'Database name', exact: true }).fill('Fictional created database')
     await page.getByRole('textbox', { name: 'Database ID', exact: true }).fill('fictional-created')
     await page.getByRole('textbox', { name: 'Column 1 label', exact: true }).fill('Status')
