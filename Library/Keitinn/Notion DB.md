@@ -518,6 +518,48 @@ local function canonicalRef(value)
   return value:match("^%[%[([^%]|]+)%]%]$") or value:match("^%[%[([^%]|]+)|[^%]]+%]%]$") or value
 end
 
+local function relationLabel(path, related)
+  local title = related and related.displayName
+  if type(title) == "string" and title:match("%S") then return title end
+  return path:match("([^/]+)/*$") or path
+end
+
+local function relationValues(value)
+  if type(value) ~= "table" then value = {value} end
+  local refs = {}
+  for _, raw in ipairs(value) do
+    local path = canonicalRef(raw)
+    if path and path ~= "" then refs[#refs+1] = path end
+  end
+  return refs
+end
+
+function notionDB.relationText(value, targets)
+  local labels = {}
+  for _, path in ipairs(relationValues(value)) do
+    labels[#labels+1] = relationLabel(path, targets[path])
+  end
+  return table.concat(labels, ", ")
+end
+
+function notionDB.relationContent(value, targets)
+  local labels = {class="notion-db-relation-label"}
+  for _, path in ipairs(relationValues(value)) do
+    if #labels > 0 then labels[#labels+1] = dom.text(", ") end
+    local label = dom.text(relationLabel(path, targets[path]))
+    if targets[path] then
+      labels[#labels+1] = dom.a {href="#",onclick=function(event)
+        event.preventDefault()
+        event.stopPropagation()
+        editor.navigate(path)
+      end,label}
+    else
+      labels[#labels+1] = label
+    end
+  end
+  return dom.span(labels)
+end
+
 local function rollup(row, spec, targets)
   local values = row[spec.relation]
   if type(values) ~= "table" then values = {values} end
@@ -892,6 +934,56 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
   return widget.htmlBlock(dom.div(controls))
 end
 
+-- Remote covers are deliberately not elements with an image URL until clicked.
+-- Set the no-referrer policy before setting src (dom attribute order is unspecified).
+local function externalCover(value)
+  if type(value) ~= "string" or #value > 2048 or value:find("[%c%s\\]") then return nil end
+  local host = value:match("^https?://([^/?#]+)")
+  if not host or host:find("[@%%]") then return nil end
+  return value
+end
+
+function notionDB.coverContent(value)
+  local localPath = safeCover(value)
+  if localPath then return dom.img {src=localPath,alt="",loading="lazy"} end
+  local remote = externalCover(value)
+  if not remote then return nil end
+  local control
+  control = dom.button {
+    type="button", class="notion-db-remote-cover",
+    onclick=function()
+      local image = dom.img {
+        alt="", referrerpolicy="no-referrer", decoding="async",
+      }
+      image.addEventListener("error", function()
+        image.replaceWith(dom.p {class="notion-db-remote-cover-error",dom.text("Could not load the external image.")})
+      end)
+      control.replaceWith(image)
+      image.setAttribute("src", remote)
+    end,
+    dom.text("External image. Click to show."),
+  }
+  return control
+end
+
+-- Keep ordinary headings readable and allow unusually long ones to ellipsize.
+local function readableWidths(columns)
+  for _, col in ipairs(columns) do
+    local min = math.max(8, math.min(24, math.ceil(#col.label * 0.42 + 3)))
+    col.width = "minmax(" .. min .. "rem, 1fr)"
+  end
+  return columns
+end
+
+function notionDB.decorateTable(result)
+  if type(result) == "table" and result.html then
+    result.html.classList.add("notion-db-table-grid")
+    result.cssClasses = result.cssClasses or {}
+    result.cssClasses[#result.cssClasses+1] = "notion-db-table-container"
+  end
+  return result
+end
+
 function notionDB.render(dbTag, mode, view)
   if not supported(mode) then return "Edge版が必要です (SilverBullet Edge is required)." end
   local db = notionDB.getDefinition(dbTag)
@@ -900,6 +992,14 @@ function notionDB.render(dbTag, mode, view)
   local state = "notion-db:" .. dbTag .. (view and ":"..view.id or "")
   local today=os.date("%Y-%m-%d")
   local indexes={}
+  local function lookupFor(target)
+    if not indexes[target] then
+      local related={}
+      for _,r in ipairs(query[[from p = index.pages(target)]]) do related[r.name]=r end
+      indexes[target]=related
+    end
+    return indexes[target]
+  end
   local function computed(row,key)
     if key=="displayName" then return titleOf(row) end
     local c=db.known[key]
@@ -907,12 +1007,7 @@ function notionDB.render(dbTag, mode, view)
       return notionDB.formula.cell(db.columns,row,key,today)
     elseif c and aggregates[c.kind] then
       local target=db.known[c.relation].target
-      if not indexes[target] then
-        local related={}
-        for _,r in ipairs(query[[from p = index.pages(target)]]) do related[r.name]=r end
-        indexes[target]=related
-      end
-      return rollup(row,c,indexes[target])
+      return rollup(row,c,lookupFor(target))
     end
     return row[key]
   end
@@ -927,6 +1022,7 @@ function notionDB.render(dbTag, mode, view)
     return addRecord(dbTag,dateKey,day)
   end
   local function display(row,c)
+    if c.kind == "relation" then return notionDB.relationText(row[c.key],lookupFor(c.target)) end
     local value,err=computed(row,c.key)
     if err then return "Error: "..tostring(err) end
     if value==nil then return "" end
@@ -951,7 +1047,14 @@ function notionDB.render(dbTag, mode, view)
         local column=c
         if c.kind=="formula" or aggregates[c.kind] then
           fields[#fields+1]={label=c.label,value=function(row) return display(row,column) end,editable=false}
-        else fields[#fields+1]={attribute=c.key,label=c.label} end
+        else
+          local field={attribute=c.key,label=c.label}
+          if c.kind == "relation" then
+            local lookup=lookupFor(c.target)
+            field.render=function(row) return notionDB.relationContent(row[column.key],lookup) end
+          end
+          fields[#fields+1]=field
+        end
       end
     end
     local lanes=db.known[group].kind=="check" and {{value=true,label="Checked"},{value=false,label="Unchecked"}} or nil
@@ -1000,9 +1103,10 @@ function notionDB.render(dbTag, mode, view)
     if #rows == 0 then return "No records yet." end
     local cards = {class="notion-db-gallery"}
     for _, row in ipairs(rows) do
-      local path, title, cover = row.name, titleOf(row), safeCover(db.cover and row[db.cover])
+      local path, title = row.name, titleOf(row)
       local items = {class="notion-db-card"}
-      if cover then items[#items+1] = dom.img {src=cover,alt="",loading="lazy"} end
+      local cover = notionDB.coverContent(db.cover and row[db.cover])
+      if cover then items[#items+1] = cover end
       items[#items+1] = dom.button {type="button",onclick=function() editor.navigate(path) end,dom.text(title)}
       if view and view.visible then
         for _,c in ipairs(shown) do items[#items+1]=dom.p {dom.text(c.label..": "..display(row,c))} end
@@ -1030,10 +1134,15 @@ function notionDB.render(dbTag, mode, view)
     elseif c.kind=="formula" then
       columns[#columns+1]={label=c.label,value=function(row) return display(row,c) end, editable=false}
     else
-      columns[#columns+1] = {attribute=c.key,label=c.label,editable=true,sortable=true,filter=true}
+      local entry = {attribute=c.key,label=c.label,editable=true,sortable=true,filter=true}
+      if c.kind == "relation" then
+        local lookup = lookupFor(c.target)
+        entry.render = function(row) return notionDB.relationContent(row[c.key],lookup) end
+      end
+      columns[#columns+1] = entry
     end
   end
-  return widgets.table(rows,{tag=dbTag,columns=columns,stateKey=state,onAdd=function() return add() end})
+  return notionDB.decorateTable(widgets.table(rows,{tag=dbTag,columns=readableWidths(columns),stateKey=state,onAdd=function() return add() end}))
 end
 
 function notionDB.page(hub, dbTag, initial)
@@ -1076,27 +1185,89 @@ local function field(label, value, assign, placeholder, accessibility)
 end
 
 local kinds = {{"text","Text"},{"number","Number"},{"date","Date"},{"select","Select"},{"check","Checkbox"},
-  {"url","URL"},{"relation","Relation"},{"count","Rollup: count"},{"sum","Rollup: sum"},{"latest","Rollup: latest date"}}
-
-local function columnRow(col, i)
-  local types = {["aria-label"]="Column " .. i .. " type",onchange=function(event) col.kind = event.target.value end}
-  for _, pair in ipairs(kinds) do types[#types+1]=dom.option {
-    value=pair[1],selected=col.kind==pair[1] and "selected" or nil,dom.text(pair[2]),
-  } end
-  return dom.fieldset {
-    dom.legend {dom.text("Column " .. i)},
-    field("Label",col.label,function(v) col.label=v end,"e.g. Due","Column " .. i .. " label"),
-    field("Key",col.key,function(v) col.key=v end,"e.g. col_due","Column " .. i .. " key"),
-    dom.label {dom.text("Type"),dom.select(types)},
-    field("Options / target DB / relation key",col.extra,function(v) col.extra=v end,"Comma-separated options, target DB ID, or relation key","Column " .. i .. " input"),
-    field("Target field for sum/latest",col.field,function(v) col.field=v end,"e.g. col_amount","Column " .. i .. " target field"),
-    dom.label {dom.input {type="checkbox",checked=col.multiple and "checked" or nil,onchange=function(event) col.multiple=event.target.checked == true end},
-      dom.text("Allow multiple related pages")},
-  }
-end
+  {"url","URL"},{"relation","Relation"},{"status","Status"},{"formula","Formula"},{"count","Rollup: count"},{"sum","Rollup: sum"},{"latest","Rollup: latest date"}}
 
 local function keyFor(label)
   return "col_" .. (label:lower():gsub("[^a-z0-9_]+","_"):gsub("^_+",""):gsub("_+$",""))
+end
+
+local function draftColumnKey(raw, position)
+  local key = clean(raw.key)
+  if key == "" then
+    key=keyFor(clean(raw.label))
+    if key=="col_" then key="col_field_"..tostring(position) end
+  end
+  return key
+end
+
+local function relationChoices()
+  local tag = "notion-db"
+  local found, seen = {{"$self","This database"}}, {}
+  local rows = query[[from p = index.pages(tag)]]
+  for _, row in ipairs(rows) do
+    local target = row.dbTag
+    if type(target) == "string" and target:match("^notion%-db/[a-z0-9%-]+$") and not seen[target] then
+      seen[target] = true
+      local name = clean(row.displayName)
+      if name == "" then name = target:match("([^/]+)$") end
+      found[#found+1] = {target,name .. " (" .. target .. ")"}
+    end
+  end
+  table.sort(found,function(a,b) return a[1]=="$self" and b[1]~="$self" or
+    a[1]~="$self" and b[1]~="$self" and (a[2]<b[2] or (a[2]==b[2] and a[1]<b[1])) end)
+  return found
+end
+
+local function choices(input, selected, items)
+  input.replaceChildren()
+  input.appendChild(dom.option {value="", selected="selected", dom.text("Choose…")})
+  for _, item in ipairs(items) do
+    input.appendChild(dom.option {value=item[1],selected=item[1]==selected and "selected" or nil, dom.text(item[2])})
+  end
+end
+
+local function choice(label, accessibility, selected, items, assign)
+  local input = dom.select {["aria-label"]=accessibility,onchange=function(event) assign(event.target.value) end}
+  choices(input,selected,items)
+  return dom.label {dom.text(label),input}, input
+end
+
+local function columnRow(col, i, dbChoices, draftRelations, trackRelation, refreshRelations)
+  local a11y = "Column " .. i
+  local types = {["aria-label"]=a11y .. " type",onchange=function(event)
+    col.kind=event.target.value
+    view.open("notion-db-create",{focus=false})
+  end}
+  for _, pair in ipairs(kinds) do types[#types+1]=dom.option {
+    value=pair[1],selected=col.kind==pair[1] and "selected" or nil,dom.text(pair[2]),
+  } end
+  local fields={class="notion-db-column",
+    dom.legend {dom.text(a11y)},
+    field("Label",col.label,function(v) col.label=v; refreshRelations() end,"e.g. Due",a11y .. " label"),
+    field("Key",col.key,function(v) col.key=v; refreshRelations() end,"e.g. col_due",a11y .. " key"),
+    dom.label {dom.text("Type"),dom.select(types)},
+  }
+  if col.kind == "select" then
+    fields[#fields+1] = field("Options",col.options,function(v) col.options=v end,"Planned, In progress, Done",a11y .. " options")
+  elseif col.kind == "status" then
+    fields[#fields+1] = field("Not started options",col.notStarted or "未着手",function(v) col.notStarted=v end,"未着手",a11y .. " not started options")
+    fields[#fields+1] = field("In progress options",col.inProgress or "進行中",function(v) col.inProgress=v end,"進行中",a11y .. " in progress options")
+    fields[#fields+1] = field("Complete options",col.complete or "完了",function(v) col.complete=v end,"完了",a11y .. " complete options")
+  elseif col.kind == "formula" then
+    fields[#fields+1] = field("Formula expression",col.expression,function(v) col.expression=v end,"[Amount] * 2",a11y .. " formula expression")
+  elseif col.kind == "relation" then
+    fields[#fields+1] = choice("Target database",a11y .. " target database",col.target,dbChoices,function(v) col.target=v end)
+    fields[#fields+1] = dom.label {dom.input {type="checkbox",checked=col.multiple and "checked" or nil,
+      onchange=function(event) col.multiple=event.target.checked == true end},dom.text("Allow multiple related pages")}
+  elseif col.kind == "count" or col.kind == "sum" or col.kind == "latest" then
+    local label, selector = choice("Relation column",a11y .. " relation column",col.relation,draftRelations(),function(v) col.relation=v end)
+    fields[#fields+1] = label
+    trackRelation(selector,col)
+    if col.kind ~= "count" then
+      fields[#fields+1] = field("Target field",col.field,function(v) col.field=v end,"e.g. col_amount",a11y .. " target field")
+    end
+  end
+  return dom.fieldset(fields)
 end
 
 local function compile(data)
@@ -1104,20 +1275,20 @@ local function compile(data)
   for _, raw in ipairs(data.rows) do
     local label = clean(raw.label)
     if label ~= "" then
-      local extra = clean(raw.extra)
-      local c = {key=clean(raw.key),label=label,kind=raw.kind}
-      if c.key == "" then
-        c.key=keyFor(label)
-        if c.key=="col_" then c.key="col_field_"..tostring(#output+1) end
-
+      local c = {key=draftColumnKey(raw,#output+1),label=label,kind=raw.kind}
+      if c.kind == "select" then c.options=strings(raw.options) end
+      if c.kind == "status" then
+        c.groups={notStarted=strings(raw.notStarted or "未着手"),
+          inProgress=strings(raw.inProgress or "進行中"),complete=strings(raw.complete or "完了")}
       end
-      if c.kind == "select" then c.options=strings(extra) end
+      if c.kind == "formula" then c.expression=clean(raw.expression) end
       if c.kind == "relation" then
-        c.target=extra:match("^notion%-db/") and extra or "notion-db/" .. extra
+        if not raw.target or raw.target=="" then error("Choose a target database for " .. label) end
+        c.target=raw.target=="$self" and ("notion-db/" .. clean(data.slug)) or raw.target
         c.multiple=raw.multiple==true
       end
       if c.kind == "count" or c.kind == "sum" or c.kind == "latest" then
-        c.relation=extra
+        c.relation=clean(raw.relation)
         if c.kind ~= "count" then c.field=clean(raw.field) end
       end
       output[#output+1]=c
@@ -1137,7 +1308,26 @@ view.define {
     items[#items+1]=field("Database name",data.name,function(v) data.name=v end,"Project tracker")
     items[#items+1]=field("Database ID",data.slug,function(v) data.slug=v end,"project-tracker")
     items[#items+1]=field("Gallery cover column key (optional)",data.cover,function(v) data.cover=v end,"col_cover")
-    for i,col in ipairs(data.rows) do items[#items+1]=columnRow(col,i) end
+    local dbChoices, trackedRelations = relationChoices(), {}
+    local function draftRelations()
+      local relations, nonempty = {}, 0
+      for _, raw in ipairs(data.rows) do
+        local label = clean(raw.label)
+        if label ~= "" then
+          nonempty=nonempty+1
+          if raw.kind=="relation" then relations[#relations+1] = {draftColumnKey(raw,nonempty),label} end
+        end
+      end
+      return relations
+    end
+    local function trackRelation(node,col)
+      trackedRelations[#trackedRelations+1]={node,col}
+    end
+    local function refreshRelations()
+      local relations = draftRelations()
+      for _, pair in ipairs(trackedRelations) do choices(pair[1],pair[2].relation,relations) end
+    end
+    for i,col in ipairs(data.rows) do items[#items+1]=columnRow(col,i,dbChoices,draftRelations,trackRelation,refreshRelations) end
     items[#items+1]=dom.button {type="button",onclick=function()
       if #data.rows>=40 then editor.flashNotification("Maximum of 40 columns", "error"); return end
       data.rows[#data.rows+1]={kind="text"}
@@ -1181,6 +1371,22 @@ command.define {
 .notion-db-card img { width: 100%; height: 10rem; object-fit: cover; display: block; }
 .notion-db-record-link { cursor: pointer; color: var(--link-color, currentColor); text-decoration: underline; border: 0; background: transparent; }
 .notion-db-card button { width: 100%; text-align: left; padding: .65rem; }
+.notion-db-remote-cover { min-height: 5rem; }
+.notion-db-remote-cover-error { margin: .65rem; }
+.notion-db-table-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.notion-db-table-grid .sb-in-select-styled { min-width: 0; max-width: 100%; }
+.notion-db-table-grid .sb-in-select-trigger { min-width: 0; max-width: 100%; }
+.notion-db-table-grid .sb-table-head { white-space: nowrap; flex-wrap: nowrap; }
+.notion-db-table-grid .sb-table-sort { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notion-db-table-grid .sb-table-row > :is([role="cell"], [role="columnheader"]):first-child {
+  position: sticky;
+  inset-inline-start: 4px;
+  z-index: 2;
+  background: var(--ui-surface-background-color, Canvas);
+}
+.notion-db-table-grid .sb-table-row:hover > [role="cell"]:first-child {
+  background: var(--ui-surface-hover-background-color, Canvas);
+}
 ```
 
 ```space-lua
