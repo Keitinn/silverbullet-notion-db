@@ -267,7 +267,113 @@ end
 end
 
 
-local kinds = {text=true, number=true, date=true, select=true, check=true, url=true, relation=true, status=true, formula=true}
+-- People and automatic metadata in a database are regular Markdown data.
+-- Keep only account names. A deployment without usernames is not a named user.
+local P = {}
+notionDB.people=P
+P.fields = {
+  {flag="createdBy",key="notionCreatedBy",label="Created by",by=true,new=true},
+  {flag="createdAt",key="notionCreatedAt",label="Created at",new=true},
+  {flag="updatedBy",key="notionUpdatedBy",label="Updated by",by=true},
+  {flag="updatedAt",key="notionUpdatedAt",label="Updated at"},
+}
+
+function P.normal(raw)
+  local out={names={},known={}}
+  local duplicate=false
+  for _,a in ipairs(type(raw)=="table" and raw or {}) do
+    local n=type(a)=="table" and a.username
+    if type(n)=="string" and n~="" and not n:find("[%c%s@]") then
+      if not out.known[n] then out.known[n]=true;out.names[#out.names+1]=n end
+      if a.me==true then
+        if out.me and out.me~=n then duplicate=true end
+        out.me=n
+      end
+    end
+  end
+  if duplicate then out.me=nil end
+  table.sort(out.names)
+  return out
+end
+function P.roster()
+  local ok,value=pcall(function() return system.listAccounts() end)
+  return P.normal(ok and value or {})
+end
+function P.values(v)
+  if type(v)=="table" then return v end
+  if v==nil or v=="" then return {} end
+  return {v}
+end
+function P.has(v,name)
+  if not name then return false end
+  for _,n in ipairs(P.values(v)) do if n==name then return true end end
+  return false
+end
+function P.text(v,accounts)
+  local out={}
+  for _,n in ipairs(P.values(v)) do
+    out[#out+1]=accounts.known[n] and n or "不明なユーザー"
+  end
+  return table.concat(out,", ")
+end
+function P.valid(c,v,accounts)
+  if v==nil or v=="" then return nil,true end
+  if (c.multiple==true)~=(type(v)=="table") then return nil,false end
+  local names,seen=P.values(v),{}
+  for k,name in pairs(names) do
+    if type(k)~="number" or k<1 or k>#names or k%1~=0 or not accounts.known[name] or seen[name] then return nil,false end
+    seen[name]=true
+  end
+  return v,true
+end
+function P.stamp(attrs,flags,creation,accounts)
+  local now
+  for _,f in ipairs(P.fields) do
+    if flags and flags[f.flag]==true and (creation or not f.new) then
+      if f.by then
+        accounts=accounts or P.roster()
+        if not accounts.me then error("No signed-in account available for automatic metadata") end
+        attrs[f.key]=accounts.me
+      else
+        now=now or os.date("!%Y-%m-%dT%H:%M:%SZ")
+        attrs[f.key]=now
+      end
+    end
+  end
+end
+function P.attach(db,flags)
+  db.audit=type(flags)=="table" and flags or {}
+  local columns={}
+  for i,c in ipairs(db.columns) do columns[i]=c end
+  for _,f in ipairs(P.fields) do
+    if db.audit[f.flag]==true then
+      local c={key=f.key,label=f.label,kind="audit",by=f.by}
+      columns[#columns+1]=c
+      db.known[c.key]=c
+    end
+  end
+  db.columns=columns
+  db.managed=db.audit.updatedBy==true or db.audit.updatedAt==true
+end
+function P.cell(row,c,tag,roster,editable,rendered)
+  local v=row[c.key]
+  local shown
+  if c.kind=="person" or c.by then shown=P.text(v,roster)
+  elseif c.kind=="relation" then shown=rendered
+  elseif v~=nil then shown=tostring(v) end
+  if not shown or shown=="" then shown="—" end
+  if not editable then return dom.span {class="notion-db-path",title=shown,dom.text(shown)} end
+  return dom.button {type="button",class="notion-db-person-edit",
+    ["aria-label"]="Edit "..c.label.." · "..(row.displayName or row.name:match("[^/]+$")),
+    title=shown,onclick=function() notionDB.edit.cell(tag,row,c) end,dom.text(shown)}
+end
+function P.actions(tag,db,key)
+  if not db.managed or system.getMode()~="rw" then return nil end
+  local c=db.known[key]
+  return {{label="Edit "..c.label,run=function(row) notionDB.edit.cell(tag,row,c) end}}
+end
+
+local kinds = {person=true,text=true, number=true, date=true, select=true, check=true, url=true, relation=true, status=true, formula=true}
 local aggregates = {count=true, sum=true, latest=true}
 local viewNames = {{"table","Table"},{"board","Board"},{"calendar","Calendar"},{"gallery","Gallery"}}
 
@@ -280,6 +386,7 @@ local function tagSlug(value)
 end
 
 local function props(c)
+  if c.kind=="person" then return c.multiple and schema.array(schema.string()) or schema.string() end
   if c.kind == "number" then return schema.number() end
   if c.kind == "check" then return schema.boolean() end
   if c.kind == "date" then return schema.date() end
@@ -306,6 +413,7 @@ local function validateDefinition(dbTag, columns, cover)
       error("Invalid or duplicate column")
     end
     if not (kinds[c.kind] or aggregates[c.kind]) then error("Unsupported column type") end
+    if c.kind=="person" and c.multiple~=nil and type(c.multiple)~="boolean" then error("Invalid person mode") end
     if c.kind == "relation" and not tagSlug(c.target) then error("Invalid target database tag") end
     if c.kind == "select" then
       if type(c.options) ~= "table" or #c.options == 0 or #c.options > 40 then error("Select requires 1–40 options") end
@@ -354,9 +462,10 @@ local function registerHub(path, attrs)
     if value == "notion-db" then isDefinition=true end
   end
   if not isDefinition then return end
-  local signature=yaml.stringify({columns=attrs.dbColumns,cover=attrs.dbCover})
+  local signature=yaml.stringify({columns=attrs.dbColumns,cover=attrs.dbCover,audit=attrs.dbAudit})
   if hubAuthority[attrs.dbTag] and hubFingerprint[attrs.dbTag]==signature then return notionDB.definitions[attrs.dbTag] end
   local definition=notionDB.register(attrs.dbTag, attrs.dbColumns, attrs.dbCover,true)
+  P.attach(definition,attrs.dbAudit)
   hubFingerprint[attrs.dbTag]=signature
   return definition
 end
@@ -614,15 +723,16 @@ local saved = notionDB.views
 local viewKinds = {table=true,board=true,calendar=true,gallery=true}
 local scalarOps={eq=true,empty=true,not_empty=true}
 local typedOps={
+  person={me=true,contains=true},
   text={contains=true}, url={contains=true}, relation={contains=true},
   number={gt=true,lt=true}, count={gt=true,lt=true}, sum={gt=true,lt=true},
   date={before=true,within=true}, latest={before=true,within=true},
   check={checked=true,unchecked=true},
 }
-local labels={eq="equals",empty="is empty",not_empty="is not empty",contains="contains",
+local labels={me="自分を含む",eq="equals",empty="is empty",not_empty="is not empty",contains="contains",
   gt="greater than",lt="less than",before="before",within="within next N days",
   checked="is checked",unchecked="is unchecked"}
-local noValue={empty=true,not_empty=true,checked=true,unchecked=true}
+local noValue={me=true,empty=true,not_empty=true,checked=true,unchecked=true}
 local function blank(v) return v==nil or v=="" or (type(v)=="table" and next(v)==nil) end
 local function trimView(s) return (s:gsub("^%s+",""):gsub("%s+$","")) end
 local function dayNumber(s)
@@ -649,7 +759,8 @@ local function naturalValues(kind,value)
   elseif type(value)=="string" then return value
   end
 end
-function saved.matches(filter,kind,value,today)
+function saved.matches(filter,kind,value,today,username)
+  if filter.op=="me" then return kind=="person" and notionDB.people.has(value,username) end
   local op,want=filter.op,filter.value
   if op=="empty" then return blank(value) end
   if op=="not_empty" then return not blank(value) end
@@ -704,6 +815,8 @@ function saved.validate(defs,db)
     for _,f in ipairs(v.filters or {}) do
       local kind=viewKind(db,f.key)
       if not kind or not (scalarOps[f.op] or (typedOps[kind] or {})[f.op]) then error("Operator does not fit column type") end
+      if (kind=="person" or kind=="audit") and type(f.value)=="string" and f.value:find("@",1,true) then error("Use account names, not email addresses") end
+      if f.op=="me" and f.value~=nil then error("Personal filters store no username") end
       if f.op=="within" then
         if type(f.value)~="number" or f.value%1~=0 or f.value<0 or f.value>3650 then error("Days must be an integer between 0 and 3650") end
       elseif f.op=="before" or (f.op=="eq" and (kind=="date" or kind=="latest")) then
@@ -715,13 +828,13 @@ function saved.validate(defs,db)
   end
   return defs
 end
-function saved.apply(rows,v,db,get,today)
+function saved.apply(rows,v,db,get,today,username)
   local result={}
   get=get or function(row,key) return row[key] end
   for i,row in ipairs(rows) do
     local keep=true
     for _,filter in ipairs(v.filters or {}) do
-      if not saved.matches(filter,viewKind(db,filter.key),get(row,filter.key),today) then keep=false;break end
+      if not saved.matches(filter,viewKind(db,filter.key),get(row,filter.key),today,username) then keep=false;break end
     end
     if keep then result[#result+1]={row=row,index=i} end
   end
@@ -762,12 +875,65 @@ local function copyView(value,depth)
   for k,v in pairs(value) do out[k]=copyView(v,depth+1) end
   return out
 end
+-- Store only device-local presentation under a user-specific clientStore key.
+function notionDB.deviceKey(dbTag, viewId)
+  local who = "anonymous"
+  local ok, users = pcall(function() return system.listAccounts() end)
+  if ok and type(users)=="table" then
+    for _,u in ipairs(users) do
+      if u.me and type(u.username)=="string" and u.username~="" and not u.username:find("@",1,true) then
+        who = "user:" .. #u.username .. ":" .. u.username
+        break
+      end
+    end
+  end
+  return "notion-db.local:"..who..":"..dbTag..":"..(viewId or "tabs")
+end
+
+-- Never replace a whole definition using values from a stale dialog. For an
+-- object.update on a record, compare only the fields in the proposed patch.
+local function changed()
+  error("他の人が変更しました。開き直してください",0)
+end
+local function frontmatter(raw)
+  local header=raw:match("^%-%-%-\r?\n(.-)\r?\n%-%-%-[ \t]*\r?\n")
+  if not header then changed() end
+  local fields=yaml.parse(header)
+  if type(fields)~="table" then changed() end
+  return fields
+end
+local function checkSnapshot(expected, current, fields)
+  if expected==current then return end
+  if not fields or not fields[1] then changed() end
+  local before,after=frontmatter(expected),frontmatter(current)
+  if yaml.stringify({tags=before.tags})~=yaml.stringify({tags=after.tags}) then changed() end
+  for _,key in ipairs(fields) do
+    if yaml.stringify({value=before[key]})~=yaml.stringify({value=after[key]}) then changed() end
+  end
+end
+function notionDB.assertUnchanged(path,expected,fields)
+  if system.getMode()~="rw" then error("Space is read-only",0) end
+  if type(expected)~="string" then changed() end
+  local ok,current=pcall(function()
+    if sync and sync.isEnabled and sync.isEnabled() then sync.performFileSync(path..".md") end
+    return space.readPage(path)
+  end)
+  if not ok or type(current)~="string" then changed() end
+  checkSnapshot(expected,current,fields)
+  -- A currently open editor can also contain an unsaved change. Do not replace it.
+  if editor and editor.getCurrentPage and editor.getCurrentPage()==path then
+    checkSnapshot(expected:gsub("\r\n","\n"),editor.getText(),fields)
+  end
+  if system.getMode()~="rw" then error("Space is read-only",0) end
+  return true
+end
+
 local function hubViews(hub,dbTag)
   local raw=editor.getCurrentPage()==hub and editor.getText() or space.readPage(hub)
   local header=raw:match("^%-%-%-%s*\n(.-)\n%-%-%-%s*\n")
   local attrs=header and yaml.parse(header)
   if type(attrs)~="table" or attrs.dbTag~=dbTag then error("Database definition does not match the page") end
-  return attrs.dbViews and copyView(attrs.dbViews) or saved.defaults()
+  return attrs.dbViews and copyView(attrs.dbViews) or saved.defaults(), raw
 end
 local function chooseViewValue(message,options,current)
   if #options==0 then error("No available options") end
@@ -791,13 +957,30 @@ local function typeViewValue(kind,input)
   if kind=="number" or kind=="count" or kind=="sum" then return tonumber(input) end
   return input
 end
-local function viewConfig(view,db)
-  local action=chooseViewValue("View settings",{"kind","filter","remove-filter","sort","remove-sort","columns","group","date"})
+local function viewConfig(view,db,dbTag)
+  local action=chooseViewValue("View settings",{"kind","filter","remove-filter","sort","remove-sort","columns","group","date","width"})
   if not action then return false end
   if action=="kind" then
     local kind=chooseViewValue("View type",{"table","board","calendar","gallery"},view.kind)
     if not kind then return false end
     view.kind,view.group,view.date=kind,nil,nil
+  elseif action=="width" then
+    if view.kind~="table" then error("Use a table view to set local column widths") end
+    local keys=listColumns(db)
+    table.insert(keys,1,"displayName")
+    local key=chooseViewValue("Local column width",keys)
+    if not key then return false end
+    local storage=notionDB.deviceKey(dbTag,view.id)..":width:"..key
+    local value=editor.prompt("Width in rem (6–64), or auto. This browser only.",tostring(clientStore.get(storage) or "auto"))
+    if not value then return false end
+    if value=="auto" then clientStore.set(storage,"auto")
+    else
+      local n=tonumber(value)
+      if not n or n~=math.floor(n) or n<6 or n>64 then error("Enter an integer from 6 to 64, or auto") end
+      clientStore.set(storage,n)
+    end
+    editor.invokeCommand("Widgets: Refresh All")
+    return false
   elseif action=="columns" then
     local keys=listColumns(db)
     local input=editor.prompt("Column keys in display order, comma-separated; * means all; blank means title only. Available: "..table.concat(keys,", "),view.visible and table.concat(view.visible,",") or "*")
@@ -921,7 +1104,7 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
     actions[#actions+1]={label=label,run=function()
       local ok,err=pcall(function()
         if readOnly() then error("This space is read-only") end
-        local latest=hubViews(hub,dbTag)
+        local latest,before=hubViews(hub,dbTag)
         local index
         for i,v in ipairs(latest) do if v.id==selected.id then index=i;break end end
         if not index then error("View no longer exists; reload this page") end
@@ -931,6 +1114,7 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
         for _,v in ipairs(latest) do if v.id==(nextId or selected.id) then active=v;break end end
         if active and not supported(active.kind) then error("Edge版が必要です (SilverBullet Edge is required).") end
         saved.save(hub,notionDB.getDefinition(dbTag) or db,latest,readOnly,function(path,data)
+          notionDB.assertUnchanged(path,before)
           object.update({page=path,ref=path},{dbViews=data})
           if editor.getCurrentPage()==path then editor.save() end
         end)
@@ -982,7 +1166,7 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
       if i==#list then return false end
       local moving=table.remove(list,i);table.insert(list,i+1,moving);return true
     end)
-    action("View settings",function(list,i) return viewConfig(list[i],db) end)
+    action("View settings",function(list,i) return viewConfig(list[i],db,dbTag) end)
     if notionDB.edit then actions[#actions+1]={label="Columns and templates",
       run=function() notionDB.edit.open(dbTag) end} end
     controls[#controls+1]=dom.button {type="button",["aria-label"]="Add view",title="Add view",
@@ -1025,10 +1209,13 @@ function notionDB.coverContent(value)
 end
 
 -- Keep ordinary headings readable and allow unusually long ones to ellipsize.
-local function readableWidths(columns)
-  for _, col in ipairs(columns) do
+local function readableWidths(columns,state,shown)
+  for i, col in ipairs(columns) do
     local min = math.max(8, math.min(24, math.ceil(#col.label * 0.42 + 3)))
-    col.width = "minmax(" .. min .. "rem, 1fr)"
+    local key=(i==1 and "displayName" or shown[i-1].key)
+    local width=tonumber(clientStore.get(state..":width:"..key))
+    if width and width>=6 and width<=64 and width==math.floor(width) then col.width=width.."rem"
+    else col.width = "minmax(" .. min .. "rem, 1fr)" end
   end
   return columns
 end
@@ -1054,7 +1241,7 @@ function notionDB.render(dbTag, mode, view)
   local db = notionDB.getDefinition(dbTag)
   if not db then return "Database schema is not loaded." end
   local rows = query[[from row = index.pages(dbTag)]]
-  local state = "notion-db:" .. dbTag .. (view and ":"..view.id or "")
+  local state = notionDB.deviceKey(dbTag,view and view.id or mode)
   local today=os.date("%Y-%m-%d")
   local indexes={}
   local function lookupFor(target)
@@ -1076,7 +1263,8 @@ function notionDB.render(dbTag, mode, view)
     end
     return row[key]
   end
-  if view then rows=saved.apply(rows,view,db,computed,today) end
+  local roster=P.roster()
+  if view then rows=saved.apply(rows,view,db,computed,today,roster.me) end
   local shown=db.columns
   if view and view.visible then
     shown={}
@@ -1087,6 +1275,7 @@ function notionDB.render(dbTag, mode, view)
     return addRecord(dbTag,dateKey,day)
   end
   local function display(row,c)
+    if c.kind=="person" or c.by then return P.text(row[c.key],roster) end
     if c.kind == "relation" then return notionDB.relationText(row[c.key],lookupFor(c.target)) end
     local value,err=computed(row,c.key)
     if err then return "Error: "..tostring(err) end
@@ -1110,7 +1299,10 @@ function notionDB.render(dbTag, mode, view)
     for _,c in ipairs(shown) do
       if c.key~=group then
         local column=c
-        if c.kind=="formula" or aggregates[c.kind] then
+        if c.kind=="person" or (db.managed and c.kind~="formula" and c.kind~="audit" and not aggregates[c.kind]) then
+          fields[#fields+1]={label=c.label,value=function(row) return display(row,column) end,
+            render=function(row) return P.cell(row,column,dbTag,roster,not readOnly(),display(row,column)) end,editable=false}
+        elseif c.kind=="audit" or c.kind=="formula" or aggregates[c.kind] then
           fields[#fields+1]={label=c.label,value=function(row) return display(row,column) end,editable=false}
         else
           local field={attribute=c.key,label=c.label}
@@ -1134,7 +1326,7 @@ function notionDB.render(dbTag, mode, view)
       rows=grouped
     end
     local onAdd=notionDB.edit and function(value) return add(nil,nil,{[group]=value}) end or nil
-    return widgets.board(rows,{tag=dbTag,groupBy=group,columns=lanes,fields=fields,editable=true,stateKey=state,onAdd=onAdd})
+    return widgets.board(rows,{tag=dbTag,groupBy=group,columns=lanes,fields=fields,editable=not db.managed,readOnly=db.managed,actions=P.actions(dbTag,db,group),stateKey=state,onAdd=onAdd})
   elseif mode == "calendar" then
     if not dateKey then return "Add a date column to use Calendar." end
     local dateStore = state .. ":date-field"
@@ -1162,6 +1354,7 @@ function notionDB.render(dbTag, mode, view)
       end
     end
     local calendar = widgets.calendar(rows,{tag=dbTag,start=dateKey,endDate=false,views={"month","week"},stateKey=state,title=calendarTitle,
+      readOnly=db.managed,actions=P.actions(dbTag,db,dateKey),
       onAdd=function(day) return add(dateKey,day) end})
     return (view and view.date) and calendar or (controls .. "\n\n" .. calendar)
   elseif mode == "gallery" then
@@ -1196,7 +1389,10 @@ function notionDB.render(dbTag, mode, view)
     if aggregates[c.kind] then
       columns[#columns+1] = {label=c.label, value=function(row) return computed(row,c.key) end,
         schema=c.kind == "latest" and schema.date() or schema.number(),sortable=true,filter=true}
-    elseif c.kind=="formula" then
+    elseif c.kind=="person" or (db.managed and c.kind~="formula" and c.kind~="audit") then
+      columns[#columns+1]={label=c.label,value=function(row) return display(row,c) end,
+        render=function(row) return P.cell(row,c,dbTag,roster,not readOnly(),display(row,c)) end,editable=false}
+    elseif c.kind=="audit" or c.kind=="formula" then
       columns[#columns+1]={label=c.label,value=function(row) return display(row,c) end, editable=false}
     else
       local entry = {attribute=c.key,label=c.label,editable=true,sortable=true,filter=true}
@@ -1209,11 +1405,11 @@ function notionDB.render(dbTag, mode, view)
       columns[#columns+1] = entry
     end
   end
-  return notionDB.decorateTable(widgets.table(rows,{tag=dbTag,columns=readableWidths(columns),stateKey=state,onAdd=function() return add() end}))
+  return notionDB.decorateTable(widgets.table(rows,{tag=dbTag,columns=readableWidths(columns,state,shown),stateKey=state,onAdd=function() return add() end}))
 end
 
 function notionDB.page(hub, dbTag, initial)
-  local key = "keitinn.notion-db.view:" .. dbTag
+  local key = notionDB.deviceKey(dbTag)
   local db=notionDB.getDefinition(dbTag)
   if not db then return "Database schema is not loaded." end
   local ok,defs=pcall(function() return saved.validate(hubViews(hub,dbTag),db) end)
@@ -1252,7 +1448,7 @@ local function field(label, value, assign, placeholder, accessibility)
 end
 
 local kinds = {{"text","Text"},{"number","Number"},{"date","Date"},{"select","Select"},{"check","Checkbox"},
-  {"url","URL"},{"relation","Relation"},{"status","Status"},{"formula","Formula"},{"count","Rollup: count"},{"sum","Rollup: sum"},{"latest","Rollup: latest date"}}
+  {"url","URL"},{"person","Person / 人物"},{"relation","Relation"},{"status","Status"},{"formula","Formula"},{"count","Rollup: count"},{"sum","Rollup: sum"},{"latest","Rollup: latest date"}}
 
 local function keyFor(label)
   return "col_" .. (label:lower():gsub("[^a-z0-9_]+","_"):gsub("^_+",""):gsub("_+$",""))
@@ -1322,6 +1518,9 @@ local function columnRow(col, i, dbChoices, draftRelations, trackRelation, refre
     fields[#fields+1] = field("Complete options",col.complete or "完了",function(v) col.complete=v end,"完了",a11y .. " complete options")
   elseif col.kind == "formula" then
     fields[#fields+1] = field("Formula expression",col.expression,function(v) col.expression=v end,"[Amount] * 2",a11y .. " formula expression")
+  elseif col.kind=="person" then
+    fields[#fields+1]=dom.label {dom.input {type="checkbox",checked=col.multiple and "checked" or nil,
+      onchange=function(event) col.multiple=event.target.checked==true end},dom.text("Allow multiple people")}
   elseif col.kind == "relation" then
     fields[#fields+1] = choice("Target database",a11y .. " target database",col.target,dbChoices,function(v) col.target=v end)
     fields[#fields+1] = dom.label {dom.input {type="checkbox",checked=col.multiple and "checked" or nil,
@@ -1349,6 +1548,7 @@ local function compile(data)
           inProgress=strings(raw.inProgress or "進行中"),complete=strings(raw.complete or "完了")}
       end
       if c.kind == "formula" then c.expression=clean(raw.expression) end
+      if c.kind=="person" then c.multiple=raw.multiple==true end
       if c.kind == "relation" then
         if not raw.target or raw.target=="" then error("Choose a target database for " .. label) end
         c.target=raw.target=="$self" and ("notion-db/" .. clean(data.slug)) or raw.target
@@ -1428,6 +1628,7 @@ command.define {
 ```
 
 ```space-style
+.notion-db-person-edit { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .notion-db-form { display: grid; gap: .5rem; max-height: 70vh; overflow: auto; padding: .7rem; }
 .notion-db-form fieldset { display: grid; gap: .3rem; }
 .notion-db-form label { display: grid; gap: .15rem; }
@@ -1484,7 +1685,7 @@ notionDB = notionDB or {}
 notionDB.edit = {}
 do
 local M = notionDB.edit
-local types = {"text","number","date","select","check","url","relation","status","formula"}
+local types = {"text","number","date","select","check","url","relation","status","formula","person"}
 local groups = {"notStarted","inProgress","complete"}
 local function need(ok, msg) if not ok then error(msg, 0) end return ok end
 local function copy(value)
@@ -1523,6 +1724,7 @@ local function validDate(v)
 end
 function M.convert(c, v)
   if v == nil or v == "" then return nil,true end
+  if c.kind=="person" then return notionDB.people.valid(c,v,notionDB.people.roster()) end
   if c.kind=="formula" then return nil,false end
   if c.kind=="text" then
     if type(v)=="table" then return nil,false end
@@ -1668,16 +1870,31 @@ local function scan(tag)
   table.sort(rows,function(a,b) return a.name<b.name end)
   return rows
 end
+-- Keep the open page's editor and the synchronized file on the same revision.
+-- Replacing the file under an open editor leaves stale in-memory frontmatter.
+local function writeCheckedPage(path, before, after)
+  if editor and editor.getCurrentPage and editor.getCurrentPage()==path then
+    editor.setText(after,true)
+    local ok,err=pcall(editor.save)
+    if not ok then
+      if editor.getCurrentPage()==path and editor.getText()==after then editor.setText(before,true) end
+      error(err,0)
+    end
+  else
+    space.writePage(path,after)
+  end
+end
+
 local function apply(pages)
   rw()
-  for _,p in ipairs(pages) do need(space.readPage(p.name)==p.before,"Page changed; reopen and preview again: "..p.name) end
+  for _,p in ipairs(pages) do notionDB.assertUnchanged(p.name,p.before) end
   local tried={}
   local ok,err=pcall(function()
     for _,p in ipairs(pages) do
-      need(space.readPage(p.name)==p.before,"Page changed while saving: "..p.name)
       p.after=packed(p.attrs,p.body)
+      notionDB.assertUnchanged(p.name,p.before)
       tried[#tried+1]=p
-      space.writePage(p.name,p.after)
+      writeCheckedPage(p.name,p.before,p.after)
       need(space.readPage(p.name)==p.after,"Page could not be verified: "..p.name)
     end
   end)
@@ -1689,7 +1906,8 @@ local function apply(pages)
         local current=space.readPage(p.name)
         if current==p.before then return end
         need(current==p.after,"Page changed externally")
-        space.writePage(p.name,p.before)
+        notionDB.assertUnchanged(p.name,p.after)
+        writeCheckedPage(p.name,p.after,p.before)
         need(space.readPage(p.name)==p.before,"Restore verification failed")
       end)
       if not restored then failures[#failures+1]=p.name end
@@ -1698,9 +1916,10 @@ local function apply(pages)
   end
 end
 M.apply=apply
-local function saveOp(tag,op)
+local function saveOp(tag,op,opening)
   rw()
   local name,raw,hub,body=load(tag)
+  if opening then notionDB.assertUnchanged(name,opening) end
   local alters=op.kind=="delete" or op.kind=="type" or (op.kind=="option" and op.old)
   local rows=alters and scan(tag) or {}
   local dest,pages,count,invalid,invalidTemplates=M.plan(hub,rows,op)
@@ -1715,6 +1934,7 @@ local function saveOp(tag,op)
     for i,row in ipairs(rows) do need(row.name==after[i].name and row.before==after[i].before,"Records changed; retry the preview") end
   end
   if notionDB.validate then notionDB.validate(tag,dest.dbColumns,dest.dbCover) end
+  for _,page in ipairs(pages) do notionDB.people.stamp(page.attrs,dest.dbAudit,false) end
   pages[#pages+1]={name=name,before=raw,attrs=dest,body=body}
   apply(pages)
   notionDB.register(tag,dest.dbColumns,dest.dbCover,true)
@@ -1743,11 +1963,126 @@ local function split(value)
   end
   return result
 end
+local people=notionDB.people
+local function pickPeople(c,prior)
+  local roster=people.roster()
+  local wanted,selected={},{}
+  local previous=people.values(prior)
+  for _,n in ipairs(previous) do wanted[n]=true end
+  if not c.multiple then
+    local names={"Clear assignment"}
+    for _,n in ipairs(roster.names) do names[#names+1]=n end
+    local index=choose("Person · "..c.label,names)
+    if not index then return nil,false end
+    if index==1 then return nil,true end
+    return names[index],true
+  end
+  while true do
+    local names={"Save assignments"}
+    for _,n in ipairs(roster.names) do names[#names+1]=(wanted[n] and "✓ " or "+ ")..n end
+    local index=choose("People · "..c.label,names)
+    if not index then return nil,false end
+    if index==1 then break end
+    local n=roster.names[index-1]
+    wanted[n]=not wanted[n]
+  end
+  -- Removed accounts are not offered as choices, nor discarded by other edits.
+  for _,n in ipairs(previous) do
+    if not roster.known[n] then
+      need(type(n)=="string" and not n:find("[%c%s@]"),"Invalid existing account; no changes made")
+      selected[#selected+1]=n
+    end
+  end
+  for _,n in ipairs(roster.names) do if wanted[n] then selected[#selected+1]=n end end
+  if #selected==0 then return nil,true end
+  return selected,true
+end
+local function same(a,b)
+  if type(a)~="table" or type(b)~="table" then return a==b end
+  if #a~=#b then return false end
+  for i,v in ipairs(a) do if v~=b[i] then return false end end
+  return true
+end
+function M.cell(tag,row,c)
+  return guard(function()
+    rw()
+    local hub,hubBefore,def=load(tag)
+    local declared=column(def.dbColumns,c.key)
+    need(declared and declared.kind==c.kind and yaml.stringify(declared)==yaml.stringify(c),"他の人が変更しました。開き直してください")
+    local before=space.readPage(row.name)
+    local attrs=parse(before)
+    need(oneOf(attrs.tags,tag) and same(attrs[c.key],row[c.key]),"他の人が変更しました。開き直してください")
+    local prior=attrs[c.key]
+    local new
+    if c.kind=="person" then
+      local ok;new,ok=pickPeople(c,prior);if not ok then return end
+    elseif c.kind=="select" or c.kind=="status" then
+      local opts={"Clear value"};for _,v in ipairs(options(c)) do opts[#opts+1]=v end
+      local i=choose(c.label,opts);if not i then return end
+      if i>1 then new=opts[i] end
+    elseif c.kind=="check" then
+      local i=choose(c.label,{"Checked","Unchecked"});if not i then return end
+      new=i==1
+    elseif c.kind=="relation" then
+      local records=scan(c.target)
+      local names={"Clear relation"}
+      for i,r in ipairs(records) do names[i+1]=r.attrs.displayName or r.name:match("[^/]+$") end
+      local i=choose(c.label,names);if not i then return end
+      if i>1 then
+        local link="[["..records[i-1].name.."]]"
+        if c.multiple then
+          new={};local was=false
+          for _,r in ipairs(people.values(prior)) do if r==link then was=true else new[#new+1]=r end end
+          if not was then new[#new+1]=link end
+          if #new==0 then new=nil end
+        else new=link end
+      end
+    else
+      local s=prompt(c.label,prior~=nil and tostring(prior) or "")
+      if not s then return end
+      local ok;new,ok=M.convert(c,s);need(ok,"Value does not match "..c.label)
+    end
+    if same(prior,new) then return end
+    if prior~=nil and (new==nil or c.kind=="person" or c.kind=="relation") and not editor.confirm("Replace the existing "..c.label.." value on this record?") then return end
+    local patch={[c.key]=new}
+    people.stamp(patch,def.dbAudit,false)
+    rw()
+    if notionDB.assertUnchanged then
+      notionDB.assertUnchanged(hub,hubBefore)
+      notionDB.assertUnchanged(row.name,before,{c.key})
+    else
+      need(space.readPage(hub)==hubBefore and space.readPage(row.name)==before,"他の人が変更しました。開き直してください")
+    end
+    object.update({page=row.name,ref=row.name},patch,new==nil and {remove={c.key}} or {})
+    editor.invokeCommand("Widgets: Refresh All")
+  end)
+end
+local function chooseAudit(tag,before,attrs,body)
+  local flags=copy(attrs.dbAudit or {})
+  local list={}
+  for i,f in ipairs(people.fields) do list[i]=(flags[f.flag] and "Disable " or "Enable ")..f.label end
+  local n=choose("Automatic columns",list)
+  if not n then return end
+  local f=people.fields[n]
+  local enabled=not flags[f.flag]
+  if not editor.confirm(list[n].."? Existing record values are retained. When update tracking is on, use the cell and card actions instead of dragging.") then return end
+  flags[f.flag]=enabled
+  attrs.dbAudit=flags
+  if not enabled then dropViewRefs(attrs,f.key) end
+  if notionDB.assertUnchanged then notionDB.assertUnchanged(hubName(tag),before) end
+  local path=hubName(tag)
+  rw()
+  object.update({page=path,ref=path},{dbAudit=flags,dbViews=attrs.dbViews})
+  if editor.getCurrentPage()==path then editor.save() end
+  editor.invokeCommand("Widgets: Refresh All")
+end
+
 local function spec(tag,key,label)
   local choice=choose("Column type",types)
   if not choice then return end
   local c={key=key,label=label,kind=types[choice]}
-  if c.kind=="select" then
+  if c.kind=="person" then c.multiple=editor.confirm("Allow multiple people?")
+  elseif c.kind=="select" then
     local s=prompt("Comma-separated options")
     if not s then return end
     c.options=split(s); need(#c.options>0,"Add at least one option")
@@ -1782,8 +2117,9 @@ local function relationDefault(c,v)
   end
   return out
 end
-local function template(tag)
+local function template(tag,opening)
   local name,raw,attrs,body=load(tag)
+  notionDB.assertUnchanged(name,opening)
   local templates=attrs.dbTemplates or {}
   local actions={"Add template"}
   for i,t in ipairs(templates) do actions[i+1]=t.name end
@@ -1831,12 +2167,14 @@ end
 function M.open(tag)
   guard(function()
     rw()
-    local _,_,data=load(tag)
+    local _,auditBefore,data,auditBody=load(tag)
     local actions={"Add column","Record templates"}
     for i,c in ipairs(data.dbColumns) do actions[i+2]=c.label.." ("..c.key..")" end
+    actions[#actions+1]="Automatic columns"
     local selected=choose("Database settings",actions)
+    if selected==#actions then return chooseAudit(tag,auditBefore,data,auditBody) end
     if not selected then return end
-    if selected==2 then return template(tag) end
+    if selected==2 then return template(tag,auditBefore) end
     if selected==1 then
       local label=prompt("New column label")
       if not label then return end
@@ -1846,7 +2184,7 @@ function M.open(tag)
       key=base
       while column(data.dbColumns,key) do key=base.."_"..n; n=n+1 end
       local c=spec(tag,key,label)
-      if c then saveOp(tag,{kind="add",key=key,column=c}) end
+      if c then saveOp(tag,{kind="add",key=key,column=c},auditBefore) end
       return
     end
     local c=data.dbColumns[selected-2]
@@ -1869,13 +2207,13 @@ function M.open(tag)
       if not operation then return end
       if operation==1 then op.new=prompt("Option label",op.old or ""); if not op.new then return end end
     end
-    saveOp(tag,op)
+    saveOp(tag,op,auditBefore)
   end)
 end
 function M.addRecord(tag,dateKey,dateValue,defaults)
   return guard(function()
     rw()
-    local name,_,data=load(tag)
+    local name,opened,data=load(tag)
     local chosen
     if #(data.dbTemplates or {})>0 then
       local names={"Blank record"}
@@ -1898,10 +2236,12 @@ function M.addRecord(tag,dateKey,dateValue,defaults)
       if c then local converted,valid=M.convert(c,value); if valid then attrs[key]=converted end end
     end
     attrs.tags={tag}; attrs.displayName=label
+    people.stamp(attrs,data.dbAudit,true)
     if dateKey and type(dateValue)=="string" and validDate(dateValue:sub(1,10)) then attrs[dateKey]=dateValue:sub(1,10) end
     local path=name.."/Records/"..label
     rw()
     need(not space.pageExists(path),"A record with this name already exists")
+    if notionDB.assertUnchanged then notionDB.assertUnchanged(name,opened) end
     return object.createPage(path,attrs,chosen and chosen.body or "").ref
   end)
 end

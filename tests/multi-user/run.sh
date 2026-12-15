@@ -18,7 +18,7 @@ mkdir -p "$SB_SPACE" "$SB_SCREENSHOTS"
 cp -R "$repo/Library" "$SB_SPACE/"
 cp -R "$repo/examples/space/." "$SB_SPACE/"
 python3 - "$SB_SPACE" <<'PYSEED'
-import json,sys,pathlib
+import json,sys,pathlib,os
 root=pathlib.Path(sys.argv[1])/'Databases'
 p=root/'fictional-studio.md'
 lines=p.read_text().splitlines(keepends=True)
@@ -26,6 +26,8 @@ i=next(i for i,v in enumerate(lines) if v.startswith('dbColumns: '))
 cols=json.loads(lines[i][11:])
 cols.insert(3,{"label":"Estimate","key":"col_estimate","kind":"number"})
 lines[i]='dbColumns: '+json.dumps(cols)+'\n'
+if os.environ.get('SB_CONFLICT')=='1':
+    lines.insert(i,'dbAudit: {updatedBy: true, updatedAt: true}\n')
 p.write_text(''.join(lines))
 p=root/'fictional-studio/Records/Orchid Atlas.md'
 p.write_text(p.read_text().replace('col_budget: 120', 'col_budget: 120\ncol_estimate: 12'))

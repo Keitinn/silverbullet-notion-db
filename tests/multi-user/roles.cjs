@@ -66,6 +66,7 @@ async function open(p,role) {
     await provision(admin,'viewer')
     await access(admin)
     await Promise.all(Object.entries(pages).map(([role,p])=>open(p,role)))
+    if(process.env.SB_CONFLICT==="1") return await require("./conflict.cjs")(pages)
     const tabs=viewer.getByRole('navigation',{name:'Database views'})
     const tab=async(label,selector)=>{
       await byRole(tabs,'button',label).click()

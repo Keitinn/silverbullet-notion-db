@@ -522,3 +522,108 @@ PASS migration: four legacy pages listed; Cancel preserved the entire Space
 PASS production Notion ZIP: preview wrote no database files
 PASS 3.0.1 Gallery: all three legacy records and local cover elements rendered
 ```
+
+<a id="multi-c"></a>
+## 複数人対応 C：人物・自動列・設定の共有
+
+### 取得可否と画面テスト（成功）
+
+公開 Space Lua の [system.getProfile / system.listAccounts](https://github.com/silverbulletmd/silverbullet/blob/72e7c3d72cdba8107796423bbe0518e811210a9b/docs/Reference/API/system.md) をログインしたページの式として実行し、Space のアカウント数と、本人の名前と一覧の `me` の一致を確認。公式 Edge `1897d769` と 3.0.1 で同じ結果だった。人物機能を実装し、Edge で拡張の UI と実ファイルを確認した。全テストは使い捨ての Space と架空データのみ。以下はそれぞれ終了コード 0。
+
+```bash
+# SB_BIN は公式 Edge。環境に応じて PLAYWRIGHT_MODULE、CHROMIUM を指定。
+texlua tests/people/unit.lua
+bash tests/people/run.sh
+SB_SCREENSHOTS=./captures bash tests/people-multi/run.sh
+PROBE_ONLY=1 SB_BIN=/path/to/silverbullet-3.0.1 bash tests/people/run.sh
+```
+
+出力抜粋：
+
+```text
+PASS people: empty, duplicate, stale and anonymous accounts, safe filtering, audit bindings and disabled fields
+PASS public Space Lua system.listAccounts() / system.getProfile(): one space account, own username matches me
+PASS: unknown owner, cancel, user selection, untouched unknown teammate and UTC editor metadata
+PASS: newly-created record has four automatic fields; cell update preserves creator and creation time
+PASS: current-account filter selects exact matching member, not blank person cells
+PASS: toggling an audit column preserves existing record bytes
+PASS: opted-in board action updates the existing stage and editor timestamp
+PASS: opted-in calendar action updates the date and editor timestamp, preserving Markdown
+PASS: bulk option rename stamps only changed rows
+PASS: selecting 自分を含む stores a viewer-relative filter without a username
+PASS: creating a multi-person column via the UI does not rewrite existing records
+PASS people: viewer sees account names, no email addresses or editing controls
+PASS people: cancel kept exact bytes, confirmed single and multi assignment stamped only the editor and change time
+Captured people in light and dark
+Captured audit in light and dark
+PASS people: shared Assigned to me view resolves to different records per signed-in user
+PASS people: deleting the synthetic viewer removed the picker option; both cells kept original bytes and show 不明なユーザー
+PASS public Space Lua system.listAccounts() / system.getProfile(): one space account, own username matches me
+```
+
+3人用の画像では作成日時・作成者を含む架空の初期値を用意し、編集者が実際に人物を変更した後に更新欄とレコードの内容を確認して撮影。管理画面で閲覧者アカウントを削除し、再読み込み後に候補から消えていること、単数・複数欄が「不明なユーザー」になること、元の Markdown が変わっていないことを確認した。別に、拡張による新規レコード作成時の4欄の自動設定も検証した。
+
+### 共有設定・個人設定と競合
+
+`texlua tests/multi-user/conflict.lua` と、上記の利用権限テストと同じ公式 Edge 環境で `SB_CONFLICT=1 bash tests/multi-user/run.sh` を実行。いずれも終了コード 0。管理者、編集者、閲覧者は架空の別アカウントで、Playwright のブラウザコンテキストも別々。
+
+```text
+PASS conflict: no write permission, stale disk, dirty editor, missing definition and failed sync rejected; device scope separated
+PASS conflict: a local tab, width and collapsed lane survive reload; other browser and shared page unchanged
+PASS conflict: concurrent view rename rejected; administrator change appears for editor and viewer
+PASS conflict: stale column dialog rejected before any write
+PASS conflict: stale template dialog rejected; server bytes preserved
+PASS conflict: stale audit setting refused; previous automatic fields retained
+PASS conflict: both audited cells survive overlapping edits; latest editor recorded
+PASS conflict: stale same-cell audit edit rejected; first update and other columns preserved
+```
+
+管理者と編集者が両方とも入力画面を開いた後に、一方の変更がサーバーに保存されてから他方で確定した。別の列では Budget 171 と Estimate 28 を保持し、同じ列では先に保存した Budget 172 を残し、後から確定した 173 は競合を通知して中止。更新者名は最終成功者のままである。これは更新者の自動記録がオンの拡張専用セル編集の結果。標準セルのほぼ同時の書込みに対する本体の挙動は、複数人対応 B の結果と区別する。
+
+初回の同じ列のテストは、先の変更が画面上の索引に反映される前に次の編集を始め、`Error: locator.waitFor: Timeout 25000ms exceeded.` で停止した。両者が同じ変更済みの値を表示したことを確認してから個別の入力画面を開くように改めた。照合と書込みの間にさらに変更が到着する場合の原子性や、オフラインでの同期完了は検証していない。
+
+### 既存テストの再実行（成功）
+
+上記「複数人対応 B」の回帰テスト一式（importer、Lua、acceptance、phase-b、migration、import、stable）と `bash tests/multi-user/run.sh`、`npm --prefix tests/multi-user/oidc test` を C の製品ファイルで再実行。最終実行はすべて終了コード 0。ZIP 取り込みは 3.0.1 と Edge、安定版互換テストは 3.0.1、ダッシュボードと OIDC は Edge で実施。既存のサンプル DB は変換なしで利用できた。出力抜粋：
+
+```text
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+PASS Phase A Lua: create compensation, retained paths, collisions, read-only, stable guards, hub discovery and direct legacy read
+PASS formula and status: 33 equality checks plus cycle, ambiguous, unknown, and invalid status checks
+PASS saved views: typed AND, stable sort, empty or bad values, name/ID collision, calendar/board validation, read-only no writes
+PASS migration: cancel, permission change, concurrent edits, retained paths and exact deletion
+PASS: injected second DB page write removed the first server file and preserved the existing record
+PASS saved views: add, collision, duplicate, reorder, reload, typed filter, no body rewrite
+PASS: type-specific form, verified target DB selection, rollup relation, and collision protection
+PASS: read-only visuals and click-to-load preserve source and cannot add records
+PASS: no-Lua creation, Unicode schema, self relation, first record, and Calendar → Table tabs.
+PASS: read-only space rejects edit entry point and keeps record bytes.
+PASS Phase B: deleting a view requires confirmation and preserves record bytes
+PASS Phase B: read-only space renders and switches views, mutation actions absent, hub unchanged
+PASS migration: legacy gallery and records still open after reload
+PASS production Notion ZIP: replay detected existing destination and retained original bytes
+PASS 3.0.1 Create: lost acknowledgement listed the retained hub; no other files changed
+PASS viewer: no cell editors, drag handles, DB creation, view/column controls or ZIP import; editor commands present
+PASS viewer: API PUT HTTP 403, no file created
+PASS live sync: editor budget 143 visible to admin and viewer without reload
+PASS concurrent different columns: Budget=175, Estimate=25 on disk and in third browser; Markdown body preserved
+OBSERVED concurrent same column: 190 vs 201; ["<<<<<<< SB","col_budget: 190","||||||| SB BASE","col_budget: 175","=======","col_budget: 201",">>>>>>> SB"]
+OBSERVED native conflict markers; viewer table contains record: false
+PASS OIDC: Dashboard saved, tested and enabled the loopback issuer
+PASS OIDC: a provisioned SSO member opened the private space
+PASS OIDC: unprovisioned identity denied; private space HTTP 401
+```
+
+### 開発中の失敗・再試行
+
+- 初回の人物テストではステージ名が背景とダイアログ内に重複し `locator.click: Timeout 12000ms exceeded.`。選択先を開いたダイアログに限定。その後 `Error: Missing record update: Orchid /col_lane: Active/` が出た。自動列の設定変更で開いている定義ページの表示が古いまま残っていたため、編集画面と保存内容を一致させてから再検証した。タブ切替後の再描画でメニューが閉じた場合も、描画内容を確認してからメニューを開き直すようにした。
+- 初回の削除検証は `locator.click: Timeout 25000ms exceeded.`。管理画面の対象 Account タブを明示的に開いて再実行した。
+- 既存 `tests/acceptance/run.sh` の初回は `Error: ENOENT: no such file or directory, open`（Sample record.md）。レコード名がダイアログの表示前に別の入力欄へ入っていたため、テストの入力先をタイトルのプロンプトに限定した。
+- 既存 `tests/migration/run.sh` の初回は `Error: ENOENT: no such file or directory, stat`（旧生成ファイル）。削除処理中に一覧取得とファイル読み取りが重なった。削除の完了待ちだけをファイル名の確認にし、完了後は従来どおり全ファイル名と全バイトを比較している。
+
+### 未実行と制限
+
+- C で本体 `make test` は再実行していない（複数人対応 A の記録を参照）。3.0.1 上で Edge 専用の表・ボード・カレンダーの人物操作は行っていない。3.0.1 での今回の公開 API 検証は取得可否の確認。
+- 実 Google、実デプロイ、実データでの検証はしていない。アカウント一覧は本体がキャッシュするため、削除反映は再読み込み後に確認した。直接の Markdown 編集には自動列の追記をしない。

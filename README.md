@@ -96,3 +96,29 @@ ZIP の実ブラウザ検証には [`tests/import/run.sh`](tests/import/run.sh) 
 | --- | --- | --- |
 | 閲覧者 | ![閲覧者の表、ライト](docs/screenshots/multi-viewer-light.png) | ![閲覧者の表、ダーク](docs/screenshots/multi-viewer-dark.png) |
 | 同じレコードの別々の列を同時編集した後 | ![同時編集後、ライト](docs/screenshots/multi-concurrent-light.png) | ![同時編集後、ダーク](docs/screenshots/multi-concurrent-dark.png) |
+| 人物（1人・複数人） | ![担当者と共同担当者、ライト](docs/screenshots/multi-people-light.png) | ![担当者と共同担当者、ダーク](docs/screenshots/multi-people-dark.png) |
+| 作成者・作成日時・最終更新者・最終更新日時 | ![自動列、ライト](docs/screenshots/multi-audit-light.png) | ![自動列、ダーク](docs/screenshots/multi-audit-dark.png) |
+
+### 人物と「自分の担当」
+
+1. DB 作成時は **Person / 人物**、既存の DB では **… → Columns and templates → Add column** で列名を入力し、型を `person` にします。複数人を割り当てるときは **Allow multiple people** を有効にします。
+2. 表のセルを押し、この Space にアクセスできるアカウント名を選びます。複数人の場合は選択を切り替え、**Save assignments** で確定します。アカウントが削除されたらページを再読み込みしてください。保存済みの値は消さず **不明なユーザー** と表示します。メールアドレス形式のユーザー名は対象外です。
+3. ビューを追加して **… → View settings** で `filter`、人物列のキー、`自分を含む` の順に指定します。同じビューでも、ログイン中の人ごとに該当する行だけが表示されます。アカウントを特定できない場合は該当行なしになります。
+
+### 作成・更新情報を自動で記録する
+
+**… → Columns and templates → Automatic columns** で、DB ごとに **Created by**・**Created at**・**Updated by**・**Updated at** を個別に切り替えます。初期値はすべてオフです。表示列を指定したビューでは **View settings → columns** に対象列のキーを加えてください（下記の設計書を参照）。過去の作成者を推定したり、オフにした列の既存値を消したりはしません。
+
+- 作成時は有効な項目にアカウント名と UTC 時刻を記録します。更新時は変更したレコードの更新欄だけを書き換えます。利用者名が必須なのに本人を識別できない場合は保存を中止します。
+- **Updated by** または **Updated at** を有効にすると、編集と更新情報を一緒に保存するため、表はセルのボタン、ボード・カレンダーはカードや予定のメニューから **Edit 列名** を使います。この状態の DB ではドラッグを使いません。どちらもオフなら標準のドラッグ操作を利用できます。
+- **Markdown を直接編集した場合、自動列は更新されません。** 本体の別機能や外部ツールの操作も対象外です。自動列は通常の frontmatter のため、改ざんを防ぐための監査記録ではありません。[公開 API と保存形式](docs/design.md#multi-c-people)
+
+### 共有設定と個人設定
+
+- 保存したビューの名前・種類・絞り込み・並び順・表示列は DB 定義ページの `dbViews` にあり、同じ Space の利用者で共有します。
+- 最後のタブ、表の列幅、ボードのレーンの折りたたみは、アカウントごとにこのブラウザにだけ保存します。表の「…」→ **View settings** → `width` で列キーを選び、幅を 6〜64 rem の整数で指定します。既定幅に戻すには `auto` を入力します。名前列のキーは `displayName` です。
+- 設定画面を開いている間に他の利用者が定義ページを変えたら、保存時に「他の人が変更しました。開き直してください」と表示し、古い内容を書き戻しません。設定画面を開き直し、相手の変更を確認してから再度操作してください。この照合は排他ロックではなく、同時に照合を終えた場合やオフライン中の変更は本体の同期結果を確認してください。
+
+### DB を特定の利用者だけに見せたい場合
+
+SilverBullet の権限は **Space 単位** です。同じ Space 内の DB だけを非公開にはできません。機密性の異なる DB は最初から別 Space に作成し、管理者が Dashboard の対象 Space → Access で匿名アクセスを無効にし、必要な人だけに Read または Write を付与します。管理者は全 Space にアクセスできます。分けた Space それぞれに拡張を導入し、定義・レコード・添付画像は同じ権限の Space に置きます。広く共有した Space に参照先の情報や複製を残さないでください。異なる Space にまたがるリレーション・集計は対象外です。すでに閲覧されたデータを権限変更で回収することはできません。フィルターや非表示列は閲覧制限ではありません。[管理画面の手順](docs/multi-user-setup.md)

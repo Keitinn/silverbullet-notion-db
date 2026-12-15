@@ -54,7 +54,8 @@ async function synthetic() {
     await page.getByRole('button',{name:/^Ok/}).click()
     for (const name of old) delete original[name]
     for(let i=0;i<100;i++){
-      if (!Object.keys(await snapshot()).some(name=>name.startsWith(folder))) break
+      // Files disappear during sync: wait on names only before the exact byte comparisons.
+      if (!(await fs.readdir(space,{recursive:true})).some(name=>name.startsWith(folder))) break
       await page.waitForTimeout(150)
     }
     assert.deepEqual(Object.keys(await snapshot()).sort(), Object.keys(original).sort())
