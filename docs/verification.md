@@ -627,3 +627,74 @@ PASS OIDC: unprovisioned identity denied; private space HTTP 401
 
 - C で本体 `make test` は再実行していない（複数人対応 A の記録を参照）。3.0.1 上で Edge 専用の表・ボード・カレンダーの人物操作は行っていない。3.0.1 での今回の公開 API 検証は取得可否の確認。
 - 実 Google、実デプロイ、実データでの検証はしていない。アカウント一覧は本体がキャッシュするため、削除反映は再読み込み後に確認した。直接の Markdown 編集には自動列の追記をしない。
+
+<a id="i18n"></a>
+
+## 日本語・英語の切り替え
+
+### 再現手順
+
+Node.js 24、TeX Lua、Python 3（標準ライブラリ）、Playwright と Chromium を使用する。[辞書の生成と ZIP プラグのビルド](../importer/README.md#build-and-check)を済ませ、リポジトリのルートで実行する。ブラウザテストは毎回一時ディレクトリに架空の Space を作り、配布用の `Library/` を読み込む。
+
+```sh
+node i18n/generate.mjs --check
+texlua tests/lua/i18n.lua
+npm --prefix importer test
+cmp importer/dist/notion-db-import.plug.js Library/Keitinn/notion-db-import.plug.js
+
+export PLAYWRIGHT_MODULE=/path/to/node_modules/playwright
+export CHROMIUM=/path/to/chromium
+SB_BIN=/path/to/ja/silverbullet SB_SCREENSHOTS=./captures/ja-fork node tests/i18n/browser.cjs
+UPSTREAM=1 SB_BIN=/path/to/edge/silverbullet SB_SCREENSHOTS=./captures/edge node tests/i18n/browser.cjs
+```
+
+### 成功した検証
+
+辞書の同期検査と `cmp` は出力なしで終了コード 0。配布用 JS の SHA-256 は `dd549d4f22e4709d101c0cc2cbf1586b6ca753cbda87694ecf0701c3445c2f9d`。以下はビルド、Lua、ZIP プラグのテスト出力の抜粋。
+
+```text
+Done building plugs in 77ms
+PASS locale: explicit ja/en, host language switch, navigator, headless legacy, importer, literal interpolation
+PASS boundaries: virtual tabs only, read-only controls, literal names, filter values and operator, people
+ℹ tests 21
+ℹ pass 21
+ℹ fail 0
+ℹ skipped 0
+```
+
+Chromium 158.0.8127.0 で、Space の指定とは逆の言語をブラウザに設定した。公式 Edge（`1897d769`）と日本語化フォークの両方で、英語名でのコマンド検索、各ビュー・設定・作成画面・ZIP プレビューを確認。その後、両言語で同じ ZIP を取り込み、生成された Markdown 6 ファイルのパスと各バイト列が一致した。同じ条件でビューを作成した後の `dbViews` は YAML として読み戻して比較した。定義ページ全体のバイト一致を要求する検査ではない。
+
+```text
+PASS en: tabs, menu, settings, all views, English command search, create form, ZIP preview; no Markdown writes
+PASS en: saved name Delete and literal Table preserved, kind=table, op=contains
+PASS ja: tabs, menu, settings, all views, English command search, create form, ZIP preview; no Markdown writes
+PASS ja: saved name Delete and literal Table preserved, kind=table, op=contains
+PASS same saved view data and byte-identical imported files in both languages
+```
+
+日本語化フォークでは、未設定時に右下のボタンで日本語 → 英語 → 日本語と切り替え、切り替え前後の Markdown をバイト単位で比較した。[画面例](../README.md#日本語と英語)には、言語を明示指定して撮影した画像を各 11 枚掲載。ZIP パネルの高さは変更前と同じ 150 px だったため、上部と下部のボタンを分けて撮影した。
+
+```text
+PASS auto: ja → en → ja including Japanese ZIP panel; every existing Markdown file unchanged
+```
+
+### 既存テストの回帰確認
+
+既存の検証 25 項目（Lua 6、Edge のブラウザ検証 15、3.0.1 の検証 4）は再試行を含めて終了コード 0。上の言語別テストと ZIP の単体テストはこの件数に含めていない。旧 DB の表示、読み取り専用、同時編集、人物・自動列、移行、ZIP、ローカル OIDC を含む。出力の抜粋：
+
+```text
+PASS: no-Lua creation, Unicode schema, self relation, first record, and Calendar → Table tabs.
+PASS Phase B: typed number/text AND filters survive successful rename and reload; hub body unchanged
+PASS production Notion ZIP: injected second-write failure rolled back the first file
+PASS production Notion ZIP: replay detected existing destination and retained original bytes
+PASS people: shared Assigned to me view resolves to different records per signed-in user
+PASS conflict: stale same-cell audit edit rejected; first update and other columns preserved
+PASS 3.0.1 Gallery: all three legacy records and local cover elements rendered
+PASS 3.0.1 Table: Edge版が必要です; complete Space snapshot unchanged
+```
+
+### 再試行と対象外
+
+- 開発中に `tests/multi-user/conflict.lua:21: assertion failed!` が発生した。修正後、既存テストを変更せず再実行し、`PASS conflict: no write permission, stale disk, dirty editor, missing definition and failed sync rejected; device scope separated` を確認した。
+- 初回の ZIP 取り込み検査では、テストが新規 Markdown を 3 ファイルと想定し、`Error: Timed out waiting for: async()=>Object.keys(await diff()).length===3` になった。実際の出力に合わせて期待数を 6 に直し、件数だけでなく日本語・英語間の内容も比較した。
+- カレンダーの「今日」「週」などの操作は翻訳する。本体ウィジェットの月・曜日見出しは英語のまま。ブラウザのファイル選択や本体共通のボタンは拡張の翻訳対象外。今回の言語別の全画面比較は Edge 系の検証であり、安定版 3.0.1 での全画面比較ではない。

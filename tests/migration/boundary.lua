@@ -20,7 +20,6 @@ local function reset()
 end
 system={getMode=function() return mode end}
 command={define=function(c) spec=c end}
-notionDB={validate=function(_,cols) assert(cols[1].kind=="number") end}
 encoding={base64Encode=function() return "stub" end}
 editor={getCurrentPage=function() return "index" end,
   alert=function(text) notice=text end,
@@ -46,7 +45,10 @@ space={
   end,
   pageExists=function(n) return pages[n]~=nil end,
 }
+-- Priority 6 registers the command before the main DB library loads.
+notionDB=nil
 assert(load(code))()
+notionDB={validate=function(_,cols) assert(cols[1].kind=="number") end}
 assert(spec.requireMode=="rw" and spec.name=="Notion DB: Remove legacy generated files")
 local function run()
   spec.run()
