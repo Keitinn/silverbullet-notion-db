@@ -698,3 +698,72 @@ PASS 3.0.1 Table: Edge版が必要です; complete Space snapshot unchanged
 - 開発中に `tests/multi-user/conflict.lua:21: assertion failed!` が発生した。修正後、既存テストを変更せず再実行し、`PASS conflict: no write permission, stale disk, dirty editor, missing definition and failed sync rejected; device scope separated` を確認した。
 - 初回の ZIP 取り込み検査では、テストが新規 Markdown を 3 ファイルと想定し、`Error: Timed out waiting for: async()=>Object.keys(await diff()).length===3` になった。実際の出力に合わせて期待数を 6 に直し、件数だけでなく日本語・英語間の内容も比較した。
 - カレンダーの「今日」「週」などの操作は翻訳する。本体ウィジェットの月・曜日見出しは英語のまま。ブラウザのファイル選択や本体共通のボタンは拡張の翻訳対象外。今回の言語別の全画面比較は Edge 系の検証であり、安定版 3.0.1 での全画面比較ではない。
+
+<a id="large-zip"></a>
+## 2 GB 級 ZIP のローカル変換
+
+Linux のクラウド環境、Node.js 24.24.0。架空の Markdown・CSV・PNG のみを使い、個人の ZIP・アカウント・実 Space は使っていない。ベースは日英対応版 `848cbd59`。
+
+### 通常テスト
+
+`cd importer && npm test` は既存 21 件と追加 8 件。ブラウザ計画と CLI のバイト一致、分割間のリンク、入力構造・件数・サイズの境界、失敗時の片付けと再実行、既存出力の拒否を含む。TypeScript の `--strict --noEmit`（CLI・共有プランナー・CLI テスト）および `node i18n/generate.mjs --check` も終了コード 0。
+
+```text
+ℹ tests 29
+ℹ pass 29
+ℹ fail 0
+```
+
+### 実サイズの取り込み
+
+実ファイル **2,000,000,000 バイト**（10 進 GB、ZIP_STORED）。内訳は PNG 317 件、Markdown 2 件、CSV 2 件。画像には再現可能な同じ画素データを使い、末尾の画像に PNG 補助チャンクを加えてサイズを調整した。スキップ対象の巨大ファイルでサイズを稼いでいない。出力画像のバイト数・SHA-256 別の個数、型、DB 間の参照、本文との ID 照合、画像リンク、実行用記法の無効化を検証した。出力 329 件にレポートは含まない。Python の単調時計と `resource.getrusage(RUSAGE_CHILDREN).ru_maxrss` による変換単体の計測値は次のとおり。検証値は保証値ではない。
+
+```text
+CLI measurement: exit=0 elapsed=11.664s maxRSS=150908 KiB
+PASS 317 assets match SHA-256 (1,999,957,033 bytes), 2 records,
+     typed values, verified relation, ID-linked Markdown, and inert source content.
+```
+
+CLI の出力抜粋：
+
+```text
+"zipBytes": 2000000000,
+"entries": 321,
+"records": 2,
+"files": 329,
+"warnings": 0,
+"importedImages": 317,
+"skippedImages": 0,
+"unsupportedFiles": 0
+```
+
+CRC エラーと中断も別途確認した。いずれも新規出力先は残らず、既存の出力を保持した。
+
+```text
+PASS final stack late corrupt Markdown CRC: stage absent; earlier output SHA-256 unchanged; stderr: "Invalid signature"
+PASS final stack SIGINT after ≥32 MB streamed: exit=130; stage absent, source and previous output retained
+```
+
+再現する場合は Python 3.11 以上と 4 GB 超の空きが必要。リポジトリ直下から実行し、動作確認後は生成した架空データを含む作業フォルダを自分で片付ける。大容量テストは通常の CI には含めない。
+
+```sh
+npm ci --prefix importer --ignore-scripts --no-audit --no-fund
+work="$(mktemp -d ./large-zip-qa.XXXXXXXX)"
+python3 tests/import/large_zip.py generate "$work/fixture.zip"
+node importer/large-zip.ts "$work/fixture.zip" --out "$work/review" --rules "$work/fixture.rules.json"
+python3 tests/import/large_zip.py verify "$work/fixture.zip" "$work/review"
+```
+
+### SilverBullet での確認・範囲外
+
+再ビルドした配布プラグを使い、Edge と Chromium で従来の `tests/import/run.sh` 6 項目と日英切り替えのシナリオを確認した。また、294 バイトの別の ZIP を CLI でレコード 1 件・Markdown 6 件に変換し、空の検証用 Space に移して、表に `Orchid Atlas` と数値 `42` が表示されることを確認した。出力抜粋：
+
+```text
+PASS production Notion ZIP: preview wrote no database files
+PASS production Notion ZIP: injected second-write failure rolled back the first file
+PASS production Notion ZIP: replay detected existing destination and retained original bytes
+PASS same saved view data and byte-identical imported files in both languages
+PASS Edge opened staged CLI database and rendered indexed title and numeric CSV data
+```
+
+2 GB 全体の Space への同期や索引作成、4 GiB 上限での実測、macOS 実機、実データは未検証。2 GB は画像中心の平坦な ZIP で、分割 ZIP と DEFLATE は小規模テストで検証した。PDF・動画などは取り込まない。[使用方法と制限](large-zip.md)

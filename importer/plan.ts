@@ -7,25 +7,25 @@ const MAX_ENTRY = 8 * 1024 * 1024;
 type Kind = "text" | "number" | "check" | "url" | "date" | "select" | "relation";
 type Column = {key:string;label:string;kind:Kind;options?:string[];target?:string};
 export type Change = {path:string;data:string|Uint8Array;page:boolean};
-type Rules = Record<string, Kind>;
+export type Rules = Record<string, Kind>;
 const dec = new TextDecoder("utf-8", {fatal:true});
 const ext = (s:string) => s.split(".").at(-1)?.toLowerCase() ?? "";
 const leaf = (s:string) => s.split("/").at(-1)!;
 const stem = (s:string) => leaf(s).replace(/\.[^.]+$/, "");
 const foundId = (s:string) => s.match(/(?:^|[^\da-f])([\da-f]{32}|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?=[^\da-f]|$)/i)?.[1].replaceAll("-", "").toLowerCase();
 const safe = (s:string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)||"untitled";
-function pathParts(path:string, t:ReturnType<typeof translator>) {
+export function pathParts(path:string, t = translator("en")) {
   if (!path || path.length>800 || /[\u0000-\u001f\\:]/.test(path)) throw Error(t("unsafe"));
   const parts=path.split("/");
   if(parts.some(x=>!x||x==="."||x==="..")) throw Error(t("unsafe"));
   return parts;
 }
-export function parseCSV(csv:string, language:Language = "en"):string[][] {
+export function parseCSV(csv:string, language:Language = "en", maxRows = 5000):string[][] {
   const t = translator(language);
   csv=csv.replace(/^\ufeff/,""); const rows:string[][]=[], row:string[]=[];
   let field="", quoted=false, closed=false;
   function flush() {row.push(field);if(row.length>40)throw Error(t("maxColumns"));field="";closed=false;}
-  function finish(){flush();if(row.some(x=>x!==""))rows.push(row.splice(0));else row.length=0;if(rows.length>5000)throw Error(t("maxRows"));}
+  function finish(){flush();if(row.some(x=>x!==""))rows.push(row.splice(0));else row.length=0;if(rows.length>maxRows)throw Error(t("maxRows"));}
   for(let i=0;i<csv.length;i++) {
     const c=csv[i];
     if(quoted) {if(c==='"'){if(csv[i+1]==='"'){field+='"';i++;} else {quoted=false;closed=true;}}else field+=c;continue;}
@@ -61,7 +61,7 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}, language:Langu
   const t = translator(language);
   if(!(bytes instanceof Uint8Array) || bytes.byteLength>LIMIT)throw Error(t("zipLimit"));
   const reader=new ZipReader(new Uint8ArrayReader(bytes),{useWebWorkers:false});
-  const files=new Map<string,Uint8Array>(), names=new Set<string>(), warnings:string[]=[], changes:Change[]=[];
+  const files=new Map<string,Uint8Array>(), names=new Set<string>(), warnings:string[]=[];
   try {
     let total=0, count=0;
     for await(const e of reader.getEntriesGenerator()){
@@ -86,15 +86,24 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}, language:Langu
       files.set(path,buf);
     }
   } finally {await reader.close();}
+  return planEntries(files,rules,warnings,false,language).plan;
+}
+
+// The CLI indexes only image signatures and page names. In this mode it
+// streams the original assets to disk and renders one page at a time, after
+// all cross-references have been resolved. Only CSV input is held in full.
+export function planEntries(files:Map<string,Uint8Array>, rules:Rules, warnings:string[], offline = false, language:Language = "en") {
+  const t = translator(language);
+  const changes:Change[]=[];
   const prefix = "Databases/Notion Import";
   const assets=new Map<string,string>(), pages=new Map<string,string>(), ids=new Map<string,string|null>();
   for (const p of files.keys()) {
-    const idx=changes.length;
+    const idx=assets.size;
     if(["png","jpg","jpeg","gif","webp"].includes(ext(p))){
       const b=files.get(p)!;
       const signatures:Record<string,number[]>={png:[137,80,78,71,13,10,26,10],jpg:[255,216,255],jpeg:[255,216,255],gif:[71,73,70,56],webp:[82,73,70,70]};
       if(!signatures[ext(p)].every((v,i)=>b[i]===v)||ext(p)==="webp"&&String.fromCharCode(...b.slice(8,12))!=="WEBP"){warnings.push(t("invalidImage",{path:p}));continue;}
-      const dest=prefix+"/Assets/"+(idx+1)+"-"+safe(stem(p))+"."+ext(p);assets.set(p,dest);changes.push({path:dest,data:b,page:false});
+      const dest=prefix+"/Assets/"+(idx+1)+"-"+safe(stem(p))+"."+ext(p);assets.set(p,dest);if(!offline)changes.push({path:dest,data:b,page:false});
     } else if (["md","markdown"].includes(ext(p))){
       const dest=prefix+"/Pages/"+(pages.size+1)+"-"+safe(stem(p));
       pages.set(p,dest);
@@ -121,13 +130,16 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}, language:Langu
     }
     return out+literals(clean.slice(start));
   }
-  for(const [p,dest] of pages) changes.push({path:dest,data:yaml({displayName:stem(p).replace(/ [\da-f]{32}$/i,"")},render(p,dec.decode(files.get(p)!))),page:true});
+  function pageData(p:string,bytes:Uint8Array) {
+    return yaml({displayName:stem(p).replace(/ [\da-f]{32}$/i,"")},render(p,dec.decode(bytes)));
+  }
+  if(!offline)for(const [p,dest] of pages)changes.push({path:dest,data:pageData(p,files.get(p)!),page:true});
   const columnsPreview:{key:string;label:string;kind:Kind}[]=[];
   let dbIndex=0,rowCount=0;
   const recordIds = new Map<string,{tag:string,path:string}|null>();
   const tables=Array.from(files).filter(([p])=>ext(p)==="csv").flatMap(([p,b])=>{
-    const table=parseCSV(dec.decode(b),language),header=table.shift();if(!header)return [];
-    rowCount+=table.length;if(rowCount>8000)throw Error(t("records"));
+    const table=parseCSV(dec.decode(b),language,offline?50001:5000),header=table.shift();if(!header)return [];
+    rowCount+=table.length;if(rowCount>(offline?50000:8000))throw Error(t("records"));
     const slug="import-"+(++dbIndex)+"-"+safe(stem(p)), tag="notion-db/"+slug, hub="Databases/"+slug;
     const records=table.map((row,i)=>{
       const name=row[0]||"Untitled", id=isNotion(name)?foundId(name):undefined;
@@ -186,7 +198,8 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}, language:Langu
       changes.push({path,page:true,data:yaml(attrs,body)});
     });
   }
-  if(!changes.length)throw Error(t("noSupported"));
-  if(changes.length>9500)throw Error(t("output"));
-  return {changes,warnings,columns:columnsPreview,rowCount};
+  const outputs=changes.length+(offline?assets.size+pages.size:0);
+  if(!outputs)throw Error(t("noSupported"));
+  if(outputs>(offline?100000:9500))throw Error(t("output"));
+  return {plan:{changes,warnings,columns:columnsPreview,rowCount},assets,pages,pageData};
 }
