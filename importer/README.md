@@ -9,13 +9,22 @@ ZIP input stays in the local SilverBullet browser/worker. Applying writes to the
 - Unknown types, formulas, saved views, and rollup definitions can't be inferred reliably; date-times stay text unless converted by the user. The importer accepts dates in YYYY-MM-DD format and preserves an invalid selected numeric/check/date/URL field as a `_raw` field.
 - There is no public atomic create-if-absent API. Collision checks run during preview, again before applying, and before each individual file write; they do not make simultaneous writes from another client atomic. Do not import concurrently into the same destinations. A write error rolls back acknowledged writes whose bytes and metadata still match, and lists any paths it cannot safely remove or verify. When client sync is enabled, rollback waits for each acknowledged path to sync before checking and after deletion. If a write lost its acknowledgement and the file may exist, it is listed, not deleted.
 
+## Display language
+
+Use [the Space setting](../README.md#表示言語を切り替える) to select Japanese or English. The panel resolves its language when opened. If you change the setting, close and reopen it. The **Notion DB: Import ZIP** command name and the panel frame title are fixed. The file picker follows the browser or OS. Only labels and messages change, not the CSV headers, paths, stored types, or values.
+
 ## Build and check
 
-Requires Node.js 24+ and a local checkout of SilverBullet Edge at `72e7c3d72cdba8107796423bbe0518e811210a9b` whose Node dependencies were installed. Run `npm ci` and `npm test` in this directory. Then run:
+Use Node.js 24 and a local SilverBullet Edge checkout with its Node dependencies installed (`npm ci`). Start in this repository's root, not in the SilverBullet checkout. Edit [the shared dictionary](../i18n/messages.json), not the generated TypeScript, Lua dictionary or plug bundle.
 
 ```sh
+node i18n/generate.mjs
+node i18n/generate.mjs --check
+cd importer
+npm ci
+npm test
 bash build.sh /absolute/path/to/silverbullet
+cp dist/notion-db-import.plug.js ../Library/Keitinn/
 ```
 
-
-The compiled bundle is distributed adjacent to the Library entry file. See `THIRD_PARTY_NOTICES.txt` for zip.js licensing.
+Ship the updated `Library/Keitinn/notion-db-import.plug.js` alongside `Library/Keitinn/Notion DB.md`. The build includes [the third-party notices](THIRD_PARTY_NOTICES.txt) for zip.js.

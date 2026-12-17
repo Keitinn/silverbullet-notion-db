@@ -1,3 +1,4 @@
+import { translator, type Language } from "./locale.ts";
 import {ZipReader, Uint8ArrayReader} from "@zip.js/zip.js";
 
 export const LIMIT = 16 * 1024 * 1024;
@@ -13,28 +14,29 @@ const leaf = (s:string) => s.split("/").at(-1)!;
 const stem = (s:string) => leaf(s).replace(/\.[^.]+$/, "");
 const foundId = (s:string) => s.match(/(?:^|[^\da-f])([\da-f]{32}|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?=[^\da-f]|$)/i)?.[1].replaceAll("-", "").toLowerCase();
 const safe = (s:string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)||"untitled";
-function pathParts(path:string) {
-  if (!path || path.length>800 || /[\u0000-\u001f\\:]/.test(path)) throw Error("Unsafe archive path");
+function pathParts(path:string, t:ReturnType<typeof translator>) {
+  if (!path || path.length>800 || /[\u0000-\u001f\\:]/.test(path)) throw Error(t("unsafe"));
   const parts=path.split("/");
-  if(parts.some(x=>!x||x==="."||x==="..")) throw Error("Unsafe archive path");
+  if(parts.some(x=>!x||x==="."||x==="..")) throw Error(t("unsafe"));
   return parts;
 }
-export function parseCSV(csv:string):string[][] {
+export function parseCSV(csv:string, language:Language = "en"):string[][] {
+  const t = translator(language);
   csv=csv.replace(/^\ufeff/,""); const rows:string[][]=[], row:string[]=[];
   let field="", quoted=false, closed=false;
-  function flush() {row.push(field);if(row.length>40)throw Error("A database can have at most 40 columns");field="";closed=false;}
-  function finish(){flush();if(row.some(x=>x!==""))rows.push(row.splice(0));else row.length=0;if(rows.length>5000)throw Error("Too many rows");}
+  function flush() {row.push(field);if(row.length>40)throw Error(t("maxColumns"));field="";closed=false;}
+  function finish(){flush();if(row.some(x=>x!==""))rows.push(row.splice(0));else row.length=0;if(rows.length>5000)throw Error(t("maxRows"));}
   for(let i=0;i<csv.length;i++) {
     const c=csv[i];
     if(quoted) {if(c==='"'){if(csv[i+1]==='"'){field+='"';i++;} else {quoted=false;closed=true;}}else field+=c;continue;}
     if(c===","){flush();continue;}
     if(c==="\n"||c==="\r"){if(c==="\r"&&csv[i+1]==="\n")i++;finish();continue;}
-    if(closed)throw Error("Unexpected data after quoted CSV field");
-    if(c==='"'){if(field)throw Error("Unexpected CSV quote");quoted=true;}else field+=c;
+    if(closed)throw Error(t("csvData"));
+    if(c==='"'){if(field)throw Error(t("csvQuote"));quoted=true;}else field+=c;
   }
-  if(quoted)throw Error("Unclosed quoted CSV field");
+  if(quoted)throw Error(t("csvUnclosed"));
   if(field||row.length||closed)finish();
-  if(rows.length && rows.some(x=>x.length!==rows[0].length)) throw Error("Inconsistent CSV field count");
+  if(rows.length && rows.some(x=>x.length!==rows[0].length)) throw Error(t("csvCount"));
   return rows;
 }
 const isDate=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
@@ -55,30 +57,31 @@ export function inert(md:string):string {
     .replace(/^[ \t]*(`{3,}|~{3,})[^\r\n]*/gm,(_all,fence)=>fence)
     .replace(/<(?=[A-Za-z!/?])/g,"&lt;");
 }
-export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
-  if(!(bytes instanceof Uint8Array) || bytes.byteLength>LIMIT)throw Error("ZIP exceeds 16 MiB");
+export async function planZip(bytes:Uint8Array, rules:Rules = {}, language:Language = "en") {
+  const t = translator(language);
+  if(!(bytes instanceof Uint8Array) || bytes.byteLength>LIMIT)throw Error(t("zipLimit"));
   const reader=new ZipReader(new Uint8ArrayReader(bytes),{useWebWorkers:false});
   const files=new Map<string,Uint8Array>(), names=new Set<string>(), warnings:string[]=[], changes:Change[]=[];
   try {
     let total=0, count=0;
     for await(const e of reader.getEntriesGenerator()){
-      if(++count>1800)throw Error("Too many archive entries");
+      if(++count>1800)throw Error(t("entries"));
       const path=e.directory?e.filename.replace(/\/$/,""):e.filename;
-      pathParts(path);
+      pathParts(path,t);
       const identity=path.normalize("NFC").toLowerCase();
-      if(names.has(identity))throw Error("Archive paths collide");
+      if(names.has(identity))throw Error(t("pathsCollide"));
       names.add(identity);
       const unixType=(Number(e.externalFileAttributes)>>>16)&0xf000;
-      if(unixType===0xa000)throw Error("ZIP contains a symbolic link");
+      if(unixType===0xa000)throw Error(t("symlink"));
       const type=ext(path);
-      if(type==="zip")throw Error("Nested ZIP files are not supported");
+      if(type==="zip")throw Error(t("nested"));
       if(e.directory)continue;
-      if(e.encrypted || e.uncompressedSize>MAX_ENTRY || total+e.uncompressedSize>TOTAL)throw Error("ZIP expansion limit or encryption");
+      if(e.encrypted || e.uncompressedSize>MAX_ENTRY || total+e.uncompressedSize>TOTAL)throw Error(t("expansion"));
       total+=e.uncompressedSize;
-      if(!["md","markdown","csv","png","jpg","jpeg","gif","webp"].includes(type)){warnings.push("Skipped unsupported attachment: "+path);continue;}
+      if(!["md","markdown","csv","png","jpg","jpeg","gif","webp"].includes(type)){warnings.push(t("unsupportedAttachment",{path}));continue;}
       const chunks:Uint8Array[]=[]; let n=0;
-      await e.getData(new WritableStream<Uint8Array>({write(chunk){n+=chunk.byteLength;if(n>e.uncompressedSize||n>MAX_ENTRY)throw Error("ZIP actual expansion limit");chunks.push(chunk);}}),{checkSignature:true});
-      if(n!==e.uncompressedSize) throw Error("ZIP size mismatch");
+      await e.getData(new WritableStream<Uint8Array>({write(chunk){n+=chunk.byteLength;if(n>e.uncompressedSize||n>MAX_ENTRY)throw Error(t("actualLimit"));chunks.push(chunk);}}),{checkSignature:true});
+      if(n!==e.uncompressedSize) throw Error(t("sizeMismatch"));
       const buf=new Uint8Array(n);let offset=0;for(const ch of chunks){buf.set(ch,offset);offset+=ch.byteLength;}
       files.set(path,buf);
     }
@@ -90,7 +93,7 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
     if(["png","jpg","jpeg","gif","webp"].includes(ext(p))){
       const b=files.get(p)!;
       const signatures:Record<string,number[]>={png:[137,80,78,71,13,10,26,10],jpg:[255,216,255],jpeg:[255,216,255],gif:[71,73,70,56],webp:[82,73,70,70]};
-      if(!signatures[ext(p)].every((v,i)=>b[i]===v)||ext(p)==="webp"&&String.fromCharCode(...b.slice(8,12))!=="WEBP"){warnings.push("Skipped invalid image: "+p);continue;}
+      if(!signatures[ext(p)].every((v,i)=>b[i]===v)||ext(p)==="webp"&&String.fromCharCode(...b.slice(8,12))!=="WEBP"){warnings.push(t("invalidImage",{path:p}));continue;}
       const dest=prefix+"/Assets/"+(idx+1)+"-"+safe(stem(p))+"."+ext(p);assets.set(p,dest);changes.push({path:dest,data:b,page:false});
     } else if (["md","markdown"].includes(ext(p))){
       const dest=prefix+"/Pages/"+(pages.size+1)+"-"+safe(stem(p));
@@ -123,8 +126,8 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
   let dbIndex=0,rowCount=0;
   const recordIds = new Map<string,{tag:string,path:string}|null>();
   const tables=Array.from(files).filter(([p])=>ext(p)==="csv").flatMap(([p,b])=>{
-    const table=parseCSV(dec.decode(b)),header=table.shift();if(!header)return [];
-    rowCount+=table.length;if(rowCount>8000)throw Error("Too many records");
+    const table=parseCSV(dec.decode(b),language),header=table.shift();if(!header)return [];
+    rowCount+=table.length;if(rowCount>8000)throw Error(t("records"));
     const slug="import-"+(++dbIndex)+"-"+safe(stem(p)), tag="notion-db/"+slug, hub="Databases/"+slug;
     const records=table.map((row,i)=>{
       const name=row[0]||"Untitled", id=isNotion(name)?foundId(name):undefined;
@@ -138,24 +141,24 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
   for(const {p,header,records,tag,hub} of tables){
     const table=records.map(x=>x.row);
     const unattached=records.filter(x=>!x.id||!ids.get(x.id)).length;
-    if(unattached&&pages.size) warnings.push(stem(p)+": "+unattached+" CSV record(s) have no verified Markdown ID; imported documents remain separate pages.");
+    if(unattached&&pages.size) warnings.push(t("unattached",{file:stem(p),count:unattached}));
     const cols:Column[]=header.map((raw,i)=>{
       const label=raw||"Column "+(i+1), key="col_"+(i+1)+"_"+safe(label).replaceAll("-","_");
-      if(new TextEncoder().encode(label).length>160) throw Error("Column labels must be at most 160 UTF-8 bytes");
+      if(new TextEncoder().encode(label).length>160) throw Error(t("columnSize"));
       const values=table.map(x=>x[i]).filter(Boolean);
       const k=p+"#"+i,kind=rules[k]??infer(values);
-      if(!["text","number","check","url","date","select","relation"].includes(kind)) throw Error("Unsupported column type");
+      if(!["text","number","check","url","date","select","relation"].includes(kind)) throw Error(t("unsupportedType"));
       columnsPreview.push({key:k,label:stem(p)+" / "+label,kind});
       if(kind==="relation"){
         const targets=[...new Set(values.flatMap(v=>v.split(/\s*,\s*/).map(x=>matchRecord(x)?.tag).filter(Boolean)))];
         if(targets.length!==1){
-          warnings.push("Relation has no single verified target database; retained as text: "+label);
+          warnings.push(t("relation",{label}));
           return {key,label,kind:"text"};
         }
         return {key,label,kind,target:targets[0]};
       }
       const options=kind==="select"?[...new Set(values)]:undefined;
-      if(options&&(options.length===0||options.length>40||options.some(v=>new TextEncoder().encode(v).length>160))) throw Error("Select columns require 1–40 options with at most 160 UTF-8 bytes each");
+      if(options&&(options.length===0||options.length>40||options.some(v=>new TextEncoder().encode(v).length>160))) throw Error(t("select"));
       return {key,label,kind,...(options?{options}:{})};
     });
     const viewPage=(name:string,view:string)=>{
@@ -170,12 +173,12 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
         if(col.kind==="number"&&isNum(v))attrs[col.key]=Number(v);
         else if(col.kind==="check"&&isBool(v))attrs[col.key]=/^true$/i.test(v);
         else if((col.kind==="date"&&!isDate(v))||(col.kind==="url"&&!isURL(v))||col.kind==="number"||col.kind==="check"){
-          attrs[col.key+"_raw"]=v;warnings.push("Unconverted value retained: "+stem(p)+" row "+(i+2)+" / "+col.label);
+          attrs[col.key+"_raw"]=v;warnings.push(t("unconverted",{file:stem(p),row:i+2,label:col.label}));
         } else if(col.kind==="relation"){
           const links=v.split(/\s*,\s*/);const matching=links.map(x=>matchRecord(x)?.tag===col.target?matchRecord(x)?.path:undefined);
           const resolved=[...new Set(matching.filter(Boolean))];
           if(resolved.length)attrs[col.key]="[["+resolved[0]+"]]";
-          if(resolved.length>1||matching.some(x=>!x)){attrs[col.key+"_raw"]=v;warnings.push("Unresolved or extra relation retained: "+stem(p)+" row "+(i+2));}
+          if(resolved.length>1||matching.some(x=>!x)){attrs[col.key+"_raw"]=v;warnings.push(t("unresolved",{file:stem(p),row:i+2}));}
         }else attrs[col.key]=v;
       }
       const linked=id?ids.get(id):null;
@@ -183,7 +186,7 @@ export async function planZip(bytes:Uint8Array, rules:Rules = {}) {
       changes.push({path,page:true,data:yaml(attrs,body)});
     });
   }
-  if(!changes.length)throw Error("No supported Markdown, CSV or image files");
-  if(changes.length>9500)throw Error("Too many output files");
+  if(!changes.length)throw Error(t("noSupported"));
+  if(changes.length>9500)throw Error(t("output"));
   return {changes,warnings,columns:columnsPreview,rowCount};
 }

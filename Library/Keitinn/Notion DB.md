@@ -15,6 +15,752 @@ Use **Notion DB: Create database** from the command palette. Markdown files rema
 notionDB = notionDB or {}
 notionDB.definitions = {}
 
+-- BEGIN GENERATED MESSAGES
+local messages = {
+  en = {
+    ["\nRecognized files (also kept):\n"] = "\nRecognized files (also kept):\n",
+    [" Add"] = " Add",
+    [" complete options"] = " complete options",
+    [" formula expression"] = " formula expression",
+    [" in progress options"] = " in progress options",
+    [" key"] = " key",
+    [" label"] = " label",
+    [" not started options"] = " not started options",
+    [" options"] = " options",
+    [" relation column"] = " relation column",
+    [" target database"] = " target database",
+    [" target field"] = " target field",
+    [" type"] = " type",
+    [" {records} record(s) and {templates} template(s) cannot be converted; their cells will become empty. Original values will be kept in separate notionDBPreviousValues backup fields."] = " {records} record(s) and {templates} template(s) cannot be converted; their cells will become empty. Original values will be kept in separate notionDBPreviousValues backup fields.",
+    ["+ Add"] = "+ Add",
+    ["; could not roll back: "] = "; could not roll back: ",
+    ["; not restored: "] = "; not restored: ",
+    ["? Existing record values are retained. When update tracking is on, use the cell and card actions instead of dragging."] = "? Existing record values are retained. When update tracking is on, use the cell and card actions instead of dragging.",
+    ["A database view path already exists"] = "A database view path already exists",
+    ["A record with this name already exists"] = "A record with this name already exists",
+    ["A rollup depends on this column"] = "A rollup depends on this column",
+    ["Add"] = "Add",
+    ["Add a date column to use Calendar."] = "Add a date column to use Calendar.",
+    ["Add a row"] = "Add a row",
+    ["Add a select column to use Board."] = "Add a select column to use Board.",
+    ["Add at least one column"] = "Add at least one column",
+    ["Add at least one option"] = "Add at least one option",
+    ["Add column"] = "Add column",
+    ["Add option"] = "Add option",
+    ["Add record"] = "Add record",
+    ["Add template"] = "Add template",
+    ["Add to "] = "Add to ",
+    ["Add view"] = "Add view",
+    ["Allow multiple linked pages?"] = "Allow multiple linked pages?",
+    ["Allow multiple people"] = "Allow multiple people",
+    ["Allow multiple people?"] = "Allow multiple people?",
+    ["Allow multiple related pages"] = "Allow multiple related pages",
+    ["Ambiguous column: "] = "Ambiguous column: ",
+    ["Arithmetic expects two numbers"] = "Arithmetic expects two numbers",
+    ["Automatic columns"] = "Automatic columns",
+    ["Blank record"] = "Blank record",
+    ["Board"] = "Board",
+    ["Board grouping needs a single-select, status, or checkbox column"] = "Board grouping needs a single-select, status, or checkbox column",
+    ["Calendar"] = "Calendar",
+    ["Calendar date column"] = "Calendar date column",
+    ["Calendar needs a date column"] = "Calendar needs a date column",
+    ["Calendar view"] = "Calendar view",
+    ["Cannot safely read page frontmatter"] = "Cannot safely read page frontmatter",
+    ["Change type"] = "Change type",
+    ["Checkbox"] = "Checkbox",
+    ["Checked"] = "Checked",
+    ["Choose a different type"] = "Choose a different type",
+    ["Choose a status group"] = "Choose a status group",
+    ["Choose a target database for "] = "Choose a target database for ",
+    ["Choose…"] = "Choose…",
+    ["Circular formula: "] = "Circular formula: ",
+    ["Clear assignment"] = "Clear assignment",
+    ["Clear filters"] = "Clear filters",
+    ["Clear relation"] = "Clear relation",
+    ["Clear value"] = "Clear value",
+    ["Collapse "] = "Collapse ",
+    ["Collapse column"] = "Collapse column",
+    ["Column"] = "Column",
+    ["Column "] = "Column ",
+    ["Column already at edge"] = "Column already at edge",
+    ["Column keys in display order, comma-separated; * means all; blank means title only. Available: "] = "Column keys in display order, comma-separated; * means all; blank means title only. Available: ",
+    ["Column label (formulas using the old label may show an error; stable keys keep working)"] = "Column label (formulas using the old label may show an error; stable keys keep working)",
+    ["Column must be a scalar: "] = "Column must be a scalar: ",
+    ["Column type"] = "Column type",
+    ["Columns and templates"] = "Columns and templates",
+    ["Comma-separated options"] = "Comma-separated options",
+    ["Comparison expects two numbers or two strings"] = "Comparison expects two numbers or two strings",
+    ["Complete options"] = "Complete options",
+    ["Could not load the external image."] = "Could not load the external image.",
+    ["Could not remove or verify:\n"] = "Could not remove or verify:\n",
+    ["Could not verify removal"] = "Could not verify removal",
+    ["Cover must be a text or URL column"] = "Cover must be a text or URL column",
+    ["Create database"] = "Create database",
+    ["Created at"] = "Created at",
+    ["Created by"] = "Created by",
+    ["Database ID"] = "Database ID",
+    ["Database ID already exists"] = "Database ID already exists",
+    ["Database created"] = "Database created",
+    ["Database definition does not match the page"] = "Database definition does not match the page",
+    ["Database definition mismatch"] = "Database definition mismatch",
+    ["Database name"] = "Database name",
+    ["Database schema is not loaded."] = "Database schema is not loaded.",
+    ["Database settings"] = "Database settings",
+    ["Database updated"] = "Database updated",
+    ["Database views"] = "Database views",
+    ["Date"] = "Date",
+    ["Date column: "] = "Date column: ",
+    ["Day"] = "Day",
+    ["Days must be an integer between 0 and 3650"] = "Days must be an integer between 0 and 3650",
+    ["Delete"] = "Delete",
+    ["Delete option"] = "Delete option",
+    ["Delete template"] = "Delete template",
+    ["Delete template '{name}'? Existing records are unchanged."] = "Delete template '{name}'? Existing records are unchanged.",
+    ["Delete these old generated files? Validated database pages will be kept.\n"] = "Delete these old generated files? Validated database pages will be kept.\n",
+    ["Delete view"] = "Delete view",
+    ["Delete view {name}? Records will not be changed."] = "Delete view {name}? Records will not be changed.",
+    ["Disable "] = "Disable ",
+    ["Division by zero"] = "Division by zero",
+    ["Done"] = "Done",
+    ["Duplicate column key or column limit reached"] = "Duplicate column key or column limit reached",
+    ["Duplicate column label"] = "Duplicate column label",
+    ["Duplicate generated path: "] = "Duplicate generated path: ",
+    ["Duplicate option"] = "Duplicate option",
+    ["Duplicate or invalid option"] = "Duplicate or invalid option",
+    ["Duplicate template name"] = "Duplicate template name",
+    ["Duplicate view"] = "Duplicate view",
+    ["Duplicate view name"] = "Duplicate view name",
+    ["Edge版が必要です (SilverBullet Edge is required)."] = "SilverBullet Edge is required.",
+    ["Edit "] = "Edit ",
+    ["Edit options"] = "Edit options",
+    ["Edit template"] = "Edit template",
+    ["Empty status group: "] = "Empty status group: ",
+    ["Enable "] = "Enable ",
+    ["Enter a formula"] = "Enter a formula",
+    ["Enter a real date (YYYY-MM-DD)"] = "Enter a real date (YYYY-MM-DD)",
+    ["Enter a valid name"] = "Enter a valid name",
+    ["Enter a value matching the column type"] = "Enter a value matching the column type",
+    ["Enter an integer from 6 to 64, or auto"] = "Enter an integer from 6 to 64, or auto",
+    ["Enter true or false"] = "Enter true or false",
+    ["Error: "] = "Error: ",
+    ["Expand "] = "Expand ",
+    ["Expected a number"] = "Expected a number",
+    ["Expected a value or supported function at "] = "Expected a value or supported function at ",
+    ["Expected {kind} at {pos}"] = "Expected {kind} at {pos}",
+    ["External image. Click to show."] = "External image. Click to show.",
+    ["Filter operator"] = "Filter operator",
+    ["Filter value"] = "Filter value",
+    ["Formula"] = "Formula",
+    ["Formula evaluation limit exceeded"] = "Formula evaluation limit exceeded",
+    ["Formula expression"] = "Formula expression",
+    ["Formula has too many tokens"] = "Formula has too many tokens",
+    ["Formula is nested too deeply"] = "Formula is nested too deeply",
+    ["Formula must contain 1–1024 characters"] = "Formula must contain 1–1024 characters",
+    ["Formula: use stable column keys, e.g. [col_cost] * 2"] = "Formula: use stable column keys, e.g. [col_cost] * 2",
+    ["Gallery"] = "Gallery",
+    ["Gallery cover column key (optional)"] = "Gallery cover column key (optional)",
+    ["In progress"] = "In progress",
+    ["In progress options"] = "In progress options",
+    ["Incomplete database: "] = "Incomplete database: ",
+    ["Initial values as YAML (use \\n for newlines)"] = "Initial values as YAML (use \\n for newlines)",
+    ["Initial values must be a YAML mapping"] = "Initial values must be a YAML mapping",
+    ["Invalid DB ID"] = "Invalid DB ID",
+    ["Invalid Notion DB tag"] = "Invalid Notion DB tag",
+    ["Invalid column label"] = "Invalid column label",
+    ["Invalid column list"] = "Invalid column list",
+    ["Invalid column reference at "] = "Invalid column reference at ",
+    ["Invalid direction"] = "Invalid direction",
+    ["Invalid existing account; no changes made"] = "Invalid existing account; no changes made",
+    ["Invalid formula expression"] = "Invalid formula expression",
+    ["Invalid frontmatter"] = "Invalid frontmatter",
+    ["Invalid initial value for "] = "Invalid initial value for ",
+    ["Invalid or duplicate column"] = "Invalid or duplicate column",
+    ["Invalid or duplicate option"] = "Invalid or duplicate option",
+    ["Invalid or duplicate sorting column"] = "Invalid or duplicate sorting column",
+    ["Invalid or duplicate status option"] = "Invalid or duplicate status option",
+    ["Invalid or duplicate view ID"] = "Invalid or duplicate view ID",
+    ["Invalid or duplicate view name"] = "Invalid or duplicate view name",
+    ["Invalid person mode"] = "Invalid person mode",
+    ["Invalid record title"] = "Invalid record title",
+    ["Invalid saved views: "] = "Invalid saved views: ",
+    ["Invalid string escape"] = "Invalid string escape",
+    ["Invalid target database tag"] = "Invalid target database tag",
+    ["Invalid template name"] = "Invalid template name",
+    ["Invalid template value for "] = "Invalid template value for ",
+    ["Keep at least one view"] = "Keep at least one view",
+    ["Keep between 1 and 30 views"] = "Keep between 1 and 30 views",
+    ["Key"] = "Key",
+    ["Label"] = "Label",
+    ["Local column width"] = "Local column width",
+    ["Markdown body (use \\n for newlines)"] = "Markdown body (use \\n for newlines)",
+    ["Maximum of 40 columns"] = "Maximum of 40 columns",
+    ["Missing frontmatter: "] = "Missing frontmatter: ",
+    ["Month"] = "Month",
+    ["Move down"] = "Move down",
+    ["Move up"] = "Move up",
+    ["Move view left"] = "Move view left",
+    ["Move view right"] = "Move view right",
+    ["Multiple relations require a list"] = "Multiple relations require a list",
+    ["New column label"] = "New column label",
+    ["New view name"] = "New view name",
+    ["Next"] = "Next",
+    ["No available options"] = "No available options",
+    ["No files deleted. Missing, changed, or unverifiable definitions:\n"] = "No files deleted. Missing, changed, or unverifiable definitions:\n",
+    ["No legacy database files found."] = "No legacy database files found.",
+    ["No records yet."] = "No records yet.",
+    ["No rows match the filters"] = "No rows match the filters",
+    ["No signed-in account available for automatic metadata"] = "No signed-in account available for automatic metadata",
+    ["Not a choice column"] = "Not a choice column",
+    ["Not started"] = "Not started",
+    ["Not started options"] = "Not started options",
+    ["Number"] = "Number",
+    ["Number is not finite"] = "Number is not finite",
+    ["Open with Notion DB: Create database."] = "Open with Notion DB: Create database.",
+    ["Operator does not fit column type"] = "Operator does not fit column type",
+    ["Option label"] = "Option label",
+    ["Option was not found in this group"] = "Option was not found in this group",
+    ["Options"] = "Options",
+    ["Page already exists: "] = "Page already exists: ",
+    ["Page changed"] = "Page changed",
+    ["Page changed externally"] = "Page changed externally",
+    ["Page could not be verified: "] = "Page could not be verified: ",
+    ["Page revision changed"] = "Page revision changed",
+    ["Page still exists after rollback"] = "Page still exists after rollback",
+    ["People · "] = "People · ",
+    ["Person / 人物"] = "Person",
+    ["Person · "] = "Person · ",
+    ["Personal filters store no username"] = "Personal filters store no username",
+    ["Planned, In progress, Done"] = "Planned, In progress, Done",
+    ["Previous"] = "Previous",
+    ["Project tracker"] = "Project tracker",
+    ["Record"] = "Record",
+    ["Record template"] = "Record template",
+    ["Record templates"] = "Record templates",
+    ["Record title"] = "Record title",
+    ["Records changed; retry the preview"] = "Records changed; retry the preview",
+    ["Relation"] = "Relation",
+    ["Relation column"] = "Relation column",
+    ["Relation default must be a record of "] = "Relation default must be a record of ",
+    ["Relation default must reference a page"] = "Relation default must reference a page",
+    ["Remove rule"] = "Remove rule",
+    ["Removed {count} legacy database file(s). Reload SilverBullet."] = "Removed {count} legacy database file(s). Reload SilverBullet.",
+    ["Rename"] = "Rename",
+    ["Rename option"] = "Rename option",
+    ["Rename view"] = "Rename view",
+    ["Replace the existing {name} value on this record?"] = "Replace the existing {name} value on this record?",
+    ["Restore verification failed"] = "Restore verification failed",
+    ["Result is not finite"] = "Result is not finite",
+    ["Rollup requires a relation"] = "Rollup requires a relation",
+    ["Rollup requires a target field"] = "Rollup requires a target field",
+    ["Rollup target must be a {type} column"] = "Rollup target must be a {type} column",
+    ["Rollup: count"] = "Rollup: count",
+    ["Rollup: latest date"] = "Rollup: latest date",
+    ["Rollup: sum"] = "Rollup: sum",
+    ["Save assignments"] = "Save assignments",
+    ["Saved view configuration is nested too deeply"] = "Saved view configuration is nested too deeply",
+    ["Select"] = "Select",
+    ["Select one of the listed options"] = "Select one of the listed options",
+    ["Select requires 1–40 options"] = "Select requires 1–40 options",
+    ["Show all"] = "Show all",
+    ["Sort direction"] = "Sort direction",
+    ["Space is read-only"] = "Space is read-only",
+    ["Status"] = "Status",
+    ["Status group"] = "Status group",
+    ["Status must have at most 40 options"] = "Status must have at most 40 options",
+    ["Status requires three groups"] = "Status requires three groups",
+    ["Table"] = "Table",
+    ["Target DB tag"] = "Target DB tag",
+    ["Target database"] = "Target database",
+    ["Target field"] = "Target field",
+    ["Template has unknown column: "] = "Template has unknown column: ",
+    ["Template name"] = "Template name",
+    ["Template saved"] = "Template saved",
+    ["Text"] = "Text",
+    ["Text exceeds 4096 characters"] = "Text exceeds 4096 characters",
+    ["This change affects {count} existing record(s).{warning} Apply it?"] = "This change affects {count} existing record(s).{warning} Apply it?",
+    ["This database"] = "This database",
+    ["This setting does not apply to the view type"] = "This setting does not apply to the view type",
+    ["This space is read-only"] = "This space is read-only",
+    ["Today"] = "Today",
+    ["Today is unavailable"] = "Today is unavailable",
+    ["Too many backup fields; no changes made"] = "Too many backup fields; no changes made",
+    ["Too many templates"] = "Too many templates",
+    ["Type"] = "Type",
+    ["URL"] = "URL",
+    ["Unchecked"] = "Unchecked",
+    ["Unclosed string at "] = "Unclosed string at ",
+    ["Unexpected character at "] = "Unexpected character at ",
+    ["Unknown column"] = "Unknown column",
+    ["Unknown column operation"] = "Unknown column operation",
+    ["Unknown column: "] = "Unknown column: ",
+    ["Unknown initial value column: "] = "Unknown initial value column: ",
+    ["Unknown or duplicate visible column"] = "Unknown or duplicate visible column",
+    ["Unknown relation target database: "] = "Unknown relation target database: ",
+    ["Unknown target database"] = "Unknown target database",
+    ["Unknown view type"] = "Unknown view type",
+    ["Unrecognized file or different definition: "] = "Unrecognized file or different definition: ",
+    ["Unsaved changes: "] = "Unsaved changes: ",
+    ["Unsupported column type"] = "Unsupported column type",
+    ["Up to 30 filter conditions"] = "Up to 30 filter conditions",
+    ["Updated at"] = "Updated at",
+    ["Updated by"] = "Updated by",
+    ["Use a short database ID with a-z, 0-9 and hyphens"] = "Use a short database ID with a-z, 0-9 and hyphens",
+    ["Use a table view to set local column widths"] = "Use a table view to set local column widths",
+    ["Use account names, not email addresses"] = "Use account names, not email addresses",
+    ["Value does not match "] = "Value does not match ",
+    ["View actions"] = "View actions",
+    ["View name"] = "View name",
+    ["View no longer exists; reload this page"] = "View no longer exists; reload this page",
+    ["View settings"] = "View settings",
+    ["View type"] = "View type",
+    ["Week"] = "Week",
+    ["Width in rem (6–64), or auto. This browser only."] = "Width in rem (6–64), or auto. This browser only.",
+    ["ascending"] = "ascending",
+    ["before"] = "before",
+    ["board"] = "board",
+    ["calendar"] = "calendar",
+    ["check"] = "check",
+    ["columns"] = "columns",
+    ["contains"] = "contains",
+    ["date"] = "date",
+    ["daysBetween expects two valid yyyy-mm-dd dates"] = "daysBetween expects two valid yyyy-mm-dd dates",
+    ["descending"] = "descending",
+    ["e.g. Due"] = "e.g. Due",
+    ["e.g. col_amount"] = "e.g. col_amount",
+    ["e.g. col_due"] = "e.g. col_due",
+    ["equals"] = "equals",
+    ["filter"] = "filter",
+    ["formula"] = "formula",
+    ["gallery"] = "gallery",
+    ["greater than"] = "greater than",
+    ["group"] = "group",
+    ["if expects a true/false condition"] = "if expects a true/false condition",
+    ["is checked"] = "is checked",
+    ["is empty"] = "is empty",
+    ["is not empty"] = "is not empty",
+    ["is unchecked"] = "is unchecked",
+    ["kind"] = "kind",
+    ["less than"] = "less than",
+    ["number"] = "number",
+    ["person"] = "person",
+    ["relation"] = "relation",
+    ["remove-filter"] = "remove-filter",
+    ["remove-sort"] = "remove-sort",
+    ["select"] = "select",
+    ["sort"] = "sort",
+    ["status"] = "status",
+    ["table"] = "table",
+    ["text"] = "text",
+    ["url"] = "url",
+    ["width"] = "width",
+    ["within next N days"] = "within next N days",
+    ["不明なユーザー"] = "Unknown user",
+    ["他の人が変更しました。開き直してください"] = "Someone else made changes. Please reopen.",
+    ["自分を含む"] = "contains me",
+  },
+  ja = {
+    ["\nRecognized files (also kept):\n"] = "\n確認できたファイル（こちらも保持）：\n",
+    [" Add"] = " 追加",
+    [" complete options"] = " の完了の選択肢",
+    [" formula expression"] = " の数式",
+    [" in progress options"] = " の進行中の選択肢",
+    [" key"] = " のキー",
+    [" label"] = " のラベル",
+    [" not started options"] = " の未着手の選択肢",
+    [" options"] = " の選択肢",
+    [" relation column"] = " のリレーション列",
+    [" target database"] = " の参照先データベース",
+    [" target field"] = " の参照先の列",
+    [" type"] = " の種類",
+    [" {records} record(s) and {templates} template(s) cannot be converted; their cells will become empty. Original values will be kept in separate notionDBPreviousValues backup fields."] = "レコード{records}件とテンプレート{templates}件は変換できないため空欄になります。元の値は notionDBPreviousValues のバックアップ項目に保持します。",
+    ["+ Add"] = "＋ 追加",
+    ["; could not roll back: "] = "、元に戻せなかったページ：",
+    ["; not restored: "] = "、復元できなかった項目：",
+    ["? Existing record values are retained. When update tracking is on, use the cell and card actions instead of dragging."] = "？既存のレコード値は保持します。更新記録が有効な間は、ドラッグせずセルやカードの操作を使ってください。",
+    ["A database view path already exists"] = "ビューのパスが既に存在します",
+    ["A record with this name already exists"] = "同名のレコードが存在します",
+    ["A rollup depends on this column"] = "この列はロールアップで使用されています",
+    ["Add"] = "追加",
+    ["Add a date column to use Calendar."] = "カレンダーを使うには日付の列を追加してください。",
+    ["Add a row"] = "行を追加",
+    ["Add a select column to use Board."] = "ボードを使うには選択肢の列を追加してください。",
+    ["Add at least one column"] = "列を1つ以上追加してください",
+    ["Add at least one option"] = "選択肢を追加してください",
+    ["Add column"] = "列を追加",
+    ["Add option"] = "選択肢を追加",
+    ["Add record"] = "レコードを追加",
+    ["Add template"] = "テンプレートを追加",
+    ["Add to "] = "追加先：",
+    ["Add view"] = "ビューを追加",
+    ["Allow multiple linked pages?"] = "複数のページを参照可能にしますか？",
+    ["Allow multiple people"] = "複数の人物を選択可能にする",
+    ["Allow multiple people?"] = "複数の人物を選択可能にしますか？",
+    ["Allow multiple related pages"] = "複数のページを参照可能にする",
+    ["Ambiguous column: "] = "列名が曖昧です：",
+    ["Arithmetic expects two numbers"] = "計算には2つの数値が必要です",
+    ["Automatic columns"] = "自動列",
+    ["Blank record"] = "空のレコード",
+    ["Board"] = "ボード",
+    ["Board grouping needs a single-select, status, or checkbox column"] = "グループ列には単一選択、ステータス、チェックの列が必要です",
+    ["Calendar"] = "カレンダー",
+    ["Calendar date column"] = "カレンダーの日付列",
+    ["Calendar needs a date column"] = "カレンダーには日付列が必要です",
+    ["Calendar view"] = "カレンダー表示",
+    ["Cannot safely read page frontmatter"] = "ページのフロントマターを正しく読み込めません",
+    ["Change type"] = "種類を変更",
+    ["Checkbox"] = "チェックボックス",
+    ["Checked"] = "チェックあり",
+    ["Choose a different type"] = "別の種類を選んでください",
+    ["Choose a status group"] = "ステータスグループを選択してください",
+    ["Choose a target database for "] = "参照先データベースを選択してください：",
+    ["Choose…"] = "選択…",
+    ["Circular formula: "] = "数式が循環しています：",
+    ["Clear assignment"] = "担当を解除",
+    ["Clear filters"] = "フィルターを解除",
+    ["Clear relation"] = "リレーションを解除",
+    ["Clear value"] = "値をクリア",
+    ["Collapse "] = "折りたたむ：",
+    ["Collapse column"] = "列を折りたたむ",
+    ["Column"] = "列",
+    ["Column "] = "列 ",
+    ["Column already at edge"] = "これ以上移動できません",
+    ["Column keys in display order, comma-separated; * means all; blank means title only. Available: "] = "列キーを表示順にカンマ区切りで指定。* はすべて、空欄はタイトルのみ。候補：",
+    ["Column label (formulas using the old label may show an error; stable keys keep working)"] = "列名（従来の名前を使う数式はエラーになることがあります。列キーは引き続き使えます）",
+    ["Column must be a scalar: "] = "列の値は単一の値にしてください：",
+    ["Column type"] = "列の種類",
+    ["Columns and templates"] = "列とテンプレート",
+    ["Comma-separated options"] = "選択肢をカンマ区切りで入力",
+    ["Comparison expects two numbers or two strings"] = "比較には数値同士または文字列同士を指定してください",
+    ["Complete options"] = "完了の選択肢",
+    ["Could not load the external image."] = "外部画像を読み込めませんでした。",
+    ["Could not remove or verify:\n"] = "削除できなかったか、削除を確認できなかったファイル：\n",
+    ["Could not verify removal"] = "削除を確認できませんでした",
+    ["Cover must be a text or URL column"] = "表紙にはテキスト列またはURL列を指定してください",
+    ["Create database"] = "データベースを作成",
+    ["Created at"] = "作成日時",
+    ["Created by"] = "作成者",
+    ["Database ID"] = "データベースID",
+    ["Database ID already exists"] = "データベースIDが既に存在します",
+    ["Database created"] = "データベースを作成しました",
+    ["Database definition does not match the page"] = "ページとデータベース定義が一致しません",
+    ["Database definition mismatch"] = "データベース定義が一致しません",
+    ["Database name"] = "データベース名",
+    ["Database schema is not loaded."] = "データベースのスキーマを読み込めていません。",
+    ["Database settings"] = "データベース設定",
+    ["Database updated"] = "データベースを更新しました",
+    ["Database views"] = "データベースのビュー",
+    ["Date"] = "日付",
+    ["Date column: "] = "日付列：",
+    ["Day"] = "日",
+    ["Days must be an integer between 0 and 3650"] = "日数は0〜3650の整数で指定してください",
+    ["Delete"] = "削除",
+    ["Delete option"] = "選択肢を削除",
+    ["Delete template"] = "テンプレートを削除",
+    ["Delete template '{name}'? Existing records are unchanged."] = "テンプレート「{name}」を削除しますか？既存のレコードは変わりません。",
+    ["Delete these old generated files? Validated database pages will be kept.\n"] = "以下の旧形式の生成ファイルを削除しますか？確認済みのデータベースページは保持します。\n",
+    ["Delete view"] = "ビューを削除",
+    ["Delete view {name}? Records will not be changed."] = "ビュー「{name}」を削除しますか？レコードは変更されません。",
+    ["Disable "] = "無効にする：",
+    ["Division by zero"] = "0で割ることはできません",
+    ["Done"] = "完了",
+    ["Duplicate column key or column limit reached"] = "列キーが重複しているか上限に達しています",
+    ["Duplicate column label"] = "列名が重複しています",
+    ["Duplicate generated path: "] = "生成ファイルのパスが重複しています：",
+    ["Duplicate option"] = "選択肢が重複しています",
+    ["Duplicate or invalid option"] = "選択肢が重複しているか無効です",
+    ["Duplicate template name"] = "テンプレート名が重複しています",
+    ["Duplicate view"] = "ビューを複製",
+    ["Duplicate view name"] = "複製するビュー名",
+    ["Edge版が必要です (SilverBullet Edge is required)."] = "Edge版が必要です",
+    ["Edit "] = "編集：",
+    ["Edit options"] = "選択肢を編集",
+    ["Edit template"] = "テンプレートを編集",
+    ["Empty status group: "] = "空のステータスグループ：",
+    ["Enable "] = "有効にする：",
+    ["Enter a formula"] = "数式を入力してください",
+    ["Enter a real date (YYYY-MM-DD)"] = "正しい日付（YYYY-MM-DD）を入力してください",
+    ["Enter a valid name"] = "有効な名前を入力してください",
+    ["Enter a value matching the column type"] = "列の型に合う値を入力してください",
+    ["Enter an integer from 6 to 64, or auto"] = "6〜64の整数または auto を入力してください",
+    ["Enter true or false"] = "true または false を入力してください",
+    ["Error: "] = "エラー：",
+    ["Expand "] = "展開：",
+    ["Expected a number"] = "数値を指定してください",
+    ["Expected a value or supported function at "] = "値または対応する関数を指定してください。位置：",
+    ["Expected {kind} at {pos}"] = "位置 {pos} に {kind} が必要です",
+    ["External image. Click to show."] = "外部画像です。クリックで表示",
+    ["Filter operator"] = "フィルター演算子",
+    ["Filter value"] = "フィルター値",
+    ["Formula"] = "数式",
+    ["Formula evaluation limit exceeded"] = "数式の計算量が上限を超えました",
+    ["Formula expression"] = "数式",
+    ["Formula has too many tokens"] = "数式が長すぎます",
+    ["Formula is nested too deeply"] = "数式の入れ子が深すぎます",
+    ["Formula must contain 1–1024 characters"] = "数式は1〜1024文字で入力してください",
+    ["Formula: use stable column keys, e.g. [col_cost] * 2"] = "数式は固定の列キーを使用してください。例：[col_cost] * 2",
+    ["Gallery"] = "ギャラリー",
+    ["Gallery cover column key (optional)"] = "ギャラリーの表紙の列キー（任意）",
+    ["In progress"] = "進行中",
+    ["In progress options"] = "進行中の選択肢",
+    ["Incomplete database: "] = "データベース定義が不完全です：",
+    ["Initial values as YAML (use \\n for newlines)"] = "初期値を YAML で指定（改行は \\n）",
+    ["Initial values must be a YAML mapping"] = "初期値はYAMLのマッピングにしてください",
+    ["Invalid DB ID"] = "DBのIDが無効です",
+    ["Invalid Notion DB tag"] = "Notion DB タグが無効です",
+    ["Invalid column label"] = "列名が無効です",
+    ["Invalid column list"] = "列一覧が無効です",
+    ["Invalid column reference at "] = "列の参照が無効です。位置：",
+    ["Invalid direction"] = "移動方向が無効です",
+    ["Invalid existing account; no changes made"] = "既存のアカウントが無効なため変更しませんでした",
+    ["Invalid formula expression"] = "数式が無効です",
+    ["Invalid frontmatter"] = "フロントマターが無効です",
+    ["Invalid initial value for "] = "初期値が無効です：",
+    ["Invalid or duplicate column"] = "列が無効か重複しています",
+    ["Invalid or duplicate option"] = "選択肢が無効か重複しています",
+    ["Invalid or duplicate sorting column"] = "並び替えの列が無効か重複しています",
+    ["Invalid or duplicate status option"] = "ステータスの選択肢が無効か重複しています",
+    ["Invalid or duplicate view ID"] = "ビューIDが無効か重複しています",
+    ["Invalid or duplicate view name"] = "ビュー名が無効か重複しています",
+    ["Invalid person mode"] = "人物の選択方法が無効です",
+    ["Invalid record title"] = "レコード名が無効です",
+    ["Invalid saved views: "] = "保存済みビューが無効です：",
+    ["Invalid string escape"] = "文字列のエスケープが無効です",
+    ["Invalid target database tag"] = "参照先データベースのタグが無効です",
+    ["Invalid template name"] = "テンプレート名が無効です",
+    ["Invalid template value for "] = "テンプレートの値が無効です：",
+    ["Keep at least one view"] = "ビューは1つ以上必要です",
+    ["Keep between 1 and 30 views"] = "ビュー数は1〜30件にしてください",
+    ["Key"] = "キー",
+    ["Label"] = "ラベル",
+    ["Local column width"] = "このブラウザの列幅",
+    ["Markdown body (use \\n for newlines)"] = "Markdown 本文（改行は \\n）",
+    ["Maximum of 40 columns"] = "列は40件までです",
+    ["Missing frontmatter: "] = "フロントマターがありません：",
+    ["Month"] = "月",
+    ["Move down"] = "下に移動",
+    ["Move up"] = "上に移動",
+    ["Move view left"] = "ビューを左に移動",
+    ["Move view right"] = "ビューを右に移動",
+    ["Multiple relations require a list"] = "複数のリレーションはリストで指定してください",
+    ["New column label"] = "新しい列名",
+    ["New view name"] = "新しいビュー名",
+    ["Next"] = "次へ",
+    ["No available options"] = "選択肢がありません",
+    ["No files deleted. Missing, changed, or unverifiable definitions:\n"] = "削除は行いませんでした。定義が見つからないか、変更または確認できないファイル：\n",
+    ["No legacy database files found."] = "旧形式のデータベースファイルはありません。",
+    ["No records yet."] = "レコードはまだありません。",
+    ["No rows match the filters"] = "条件に合う行はありません",
+    ["No signed-in account available for automatic metadata"] = "自動列に使えるログイン情報がありません",
+    ["Not a choice column"] = "選択肢の列ではありません",
+    ["Not started"] = "未着手",
+    ["Not started options"] = "未着手の選択肢",
+    ["Number"] = "数値",
+    ["Number is not finite"] = "有限の数値ではありません",
+    ["Open with Notion DB: Create database."] = "Notion DB: Create database から開いてください。",
+    ["Operator does not fit column type"] = "演算子が列の型と合いません",
+    ["Option label"] = "選択肢名",
+    ["Option was not found in this group"] = "このグループに選択肢がありません",
+    ["Options"] = "選択肢",
+    ["Page already exists: "] = "ページが既に存在します：",
+    ["Page changed"] = "ページが変更されました",
+    ["Page changed externally"] = "ページが外部で変更されました",
+    ["Page could not be verified: "] = "ページを確認できませんでした：",
+    ["Page revision changed"] = "ページのリビジョンが変わりました",
+    ["Page still exists after rollback"] = "ロールバック後もページが残っています",
+    ["People · "] = "人物 · ",
+    ["Person / 人物"] = "人物",
+    ["Person · "] = "人物 · ",
+    ["Personal filters store no username"] = "自分のフィルターにユーザー名は保存できません",
+    ["Planned, In progress, Done"] = "未着手, 進行中, 完了",
+    ["Previous"] = "前へ",
+    ["Project tracker"] = "プロジェクト管理",
+    ["Record"] = "レコード",
+    ["Record template"] = "レコードテンプレート",
+    ["Record templates"] = "レコードテンプレート",
+    ["Record title"] = "レコード名",
+    ["Records changed; retry the preview"] = "レコードが変更されました。もう一度プレビューしてください",
+    ["Relation"] = "リレーション",
+    ["Relation column"] = "リレーション列",
+    ["Relation default must be a record of "] = "リレーションの初期値は次のDBのレコードを指定してください：",
+    ["Relation default must reference a page"] = "リレーションの初期値にはページを指定してください",
+    ["Remove rule"] = "条件を解除",
+    ["Removed {count} legacy database file(s). Reload SilverBullet."] = "旧形式のファイルを{count}件削除しました。SilverBulletを再読み込みしてください。",
+    ["Rename"] = "名前を変更",
+    ["Rename option"] = "選択肢名を変更",
+    ["Rename view"] = "ビュー名を変更",
+    ["Replace the existing {name} value on this record?"] = "このレコードの「{name}」の値を置き換えますか？",
+    ["Restore verification failed"] = "復元を確認できませんでした",
+    ["Result is not finite"] = "計算結果が有限の数値ではありません",
+    ["Rollup requires a relation"] = "ロールアップにはリレーションが必要です",
+    ["Rollup requires a target field"] = "ロールアップには参照先の列が必要です",
+    ["Rollup target must be a {type} column"] = "ロールアップの対象は{type}列にしてください",
+    ["Rollup: count"] = "ロールアップ：件数",
+    ["Rollup: latest date"] = "ロールアップ：最新日付",
+    ["Rollup: sum"] = "ロールアップ：合計",
+    ["Save assignments"] = "担当を保存",
+    ["Saved view configuration is nested too deeply"] = "ビュー設定の階層が深すぎます",
+    ["Select"] = "選択肢",
+    ["Select one of the listed options"] = "一覧から選択してください",
+    ["Select requires 1–40 options"] = "選択肢は1〜40件必要です",
+    ["Show all"] = "すべて表示",
+    ["Sort direction"] = "並び順",
+    ["Space is read-only"] = "このスペースは読み取り専用です",
+    ["Status"] = "ステータス",
+    ["Status group"] = "ステータスグループ",
+    ["Status must have at most 40 options"] = "ステータスの選択肢は40件までです",
+    ["Status requires three groups"] = "ステータスには3グループ必要です",
+    ["Table"] = "表",
+    ["Target DB tag"] = "参照先DBのタグ",
+    ["Target database"] = "参照先データベース",
+    ["Target field"] = "参照先の列",
+    ["Template has unknown column: "] = "テンプレート内の不明な列：",
+    ["Template name"] = "テンプレート名",
+    ["Template saved"] = "テンプレートを保存しました",
+    ["Text"] = "テキスト",
+    ["Text exceeds 4096 characters"] = "テキストが4096文字を超えています",
+    ["This change affects {count} existing record(s).{warning} Apply it?"] = "既存のレコード{count}件に影響します。{warning}適用しますか？",
+    ["This database"] = "このデータベース",
+    ["This setting does not apply to the view type"] = "この種類のビューでは使用できません",
+    ["This space is read-only"] = "このスペースは読み取り専用です",
+    ["Today"] = "今日",
+    ["Today is unavailable"] = "今日の日付を取得できません",
+    ["Too many backup fields; no changes made"] = "バックアップ項目が多すぎるため、変更しませんでした",
+    ["Too many templates"] = "テンプレートの上限を超えました",
+    ["Type"] = "種類",
+    ["URL"] = "URL",
+    ["Unchecked"] = "チェックなし",
+    ["Unclosed string at "] = "文字列が閉じられていません。位置：",
+    ["Unexpected character at "] = "無効な文字です。位置：",
+    ["Unknown column"] = "不明な列です",
+    ["Unknown column operation"] = "不明な列操作です",
+    ["Unknown column: "] = "不明な列：",
+    ["Unknown initial value column: "] = "不明な初期値の列：",
+    ["Unknown or duplicate visible column"] = "表示列が無効か重複しています",
+    ["Unknown relation target database: "] = "参照先のデータベースが見つかりません：",
+    ["Unknown target database"] = "参照先データベースが見つかりません",
+    ["Unknown view type"] = "不明なビューの種類です",
+    ["Unrecognized file or different definition: "] = "ファイルを識別できないか定義が一致しません：",
+    ["Unsaved changes: "] = "未保存の変更があります：",
+    ["Unsupported column type"] = "対応していない列の種類です",
+    ["Up to 30 filter conditions"] = "フィルターは30条件までです",
+    ["Updated at"] = "更新日時",
+    ["Updated by"] = "更新者",
+    ["Use a short database ID with a-z, 0-9 and hyphens"] = "データベースIDは英小文字・数字・ハイフンで短く指定してください",
+    ["Use a table view to set local column widths"] = "列幅は表ビューで設定してください",
+    ["Use account names, not email addresses"] = "メールアドレスではなくアカウント名を使用してください",
+    ["Value does not match "] = "値が列の型と合いません：",
+    ["View actions"] = "ビューの操作",
+    ["View name"] = "ビュー名",
+    ["View no longer exists; reload this page"] = "ビューが存在しません。再読み込みしてください",
+    ["View settings"] = "ビュー設定",
+    ["View type"] = "ビューの種類",
+    ["Week"] = "週",
+    ["Width in rem (6–64), or auto. This browser only."] = "幅をrem単位（6〜64）または auto で指定してください。このブラウザのみ。",
+    ["ascending"] = "昇順",
+    ["before"] = "より前",
+    ["board"] = "ボード",
+    ["calendar"] = "カレンダー",
+    ["check"] = "チェックボックス",
+    ["columns"] = "表示列",
+    ["contains"] = "含む",
+    ["date"] = "日付列",
+    ["daysBetween expects two valid yyyy-mm-dd dates"] = "daysBetween には正しい日付を2つ指定してください（YYYY-MM-DD）",
+    ["descending"] = "降順",
+    ["e.g. Due"] = "例：期限",
+    ["e.g. col_amount"] = "例：col_amount",
+    ["e.g. col_due"] = "例：col_due",
+    ["equals"] = "等しい",
+    ["filter"] = "フィルター",
+    ["formula"] = "数式",
+    ["gallery"] = "ギャラリー",
+    ["greater than"] = "より大きい",
+    ["group"] = "グループ列",
+    ["if expects a true/false condition"] = "if の条件には真偽値を指定してください",
+    ["is checked"] = "チェックあり",
+    ["is empty"] = "空",
+    ["is not empty"] = "空でない",
+    ["is unchecked"] = "チェックなし",
+    ["kind"] = "種類",
+    ["less than"] = "より小さい",
+    ["number"] = "数値",
+    ["person"] = "人物",
+    ["relation"] = "リレーション",
+    ["remove-filter"] = "フィルター解除",
+    ["remove-sort"] = "並び替え解除",
+    ["select"] = "選択肢",
+    ["sort"] = "並び替え",
+    ["status"] = "ステータス",
+    ["table"] = "表",
+    ["text"] = "テキスト",
+    ["url"] = "URL",
+    ["width"] = "列幅",
+    ["within next N days"] = "次のN日以内",
+    ["不明なユーザー"] = "不明なユーザー",
+    ["他の人が変更しました。開き直してください"] = "他の人が変更しました。開き直してください",
+    ["自分を含む"] = "自分を含む",
+  },
+}
+-- END GENERATED MESSAGES
+
+-- Only the fork owns this switch; upstream's static html.lang is not a preference.
+local function configuredLanguage()
+  if config and config.get then
+    local value = config.get("notionDB.language", "auto")
+    if value == "ja" or value == "en" then return value end
+  end
+end
+function notionDB.language()
+  local explicit = configuredLanguage()
+  if explicit then return explicit end
+  local win = js and js.window
+  local doc = win and win.document
+  if doc and doc.getElementById("sb-ja-language") then
+    local lang = doc.documentElement.lang
+    if lang == "ja" or lang == "en" then return lang end
+  end
+  local nav = win and win.navigator
+  -- Older headless clients expect the original bilingual strings verbatim.
+  if not nav or nav.webdriver then return "legacy" end
+  local locale = (nav.language or ""):lower()
+  if locale == "ja" or locale:match("^ja%-") then return "ja" end
+  return "en"
+end
+function notionDB.t(key, values)
+  local lang = notionDB.language()
+  local text = (messages[lang] and messages[lang][key]) or
+    (lang == "legacy" and key) or messages.en[key] or key
+  if not values then return text end
+  -- Substitution via callback keeps percent signs and nested braces literal.
+  return (text:gsub("{([%w_]+)}", function(name) return tostring(values[name]) end))
+end
+local tr = notionDB.t
+if event and event.listen then
+  event.listen { name="notionDB:language", run=function()
+    return notionDB.language() == "ja" and "ja" or "en"
+  end }
+end
+-- Observe just the host language, not editor content or arbitrary UI mutations.
+-- Dispose the previous handle when the library is reloaded.
+if js and js.window and js.window.document and js.window.MutationObserver then
+  local win = js.window
+  if win.notionDBLanguageObserver then
+    win.notionDBLanguageObserver.disconnect()
+    win.notionDBLanguageObserver = nil
+  end
+  if not configuredLanguage() then
+    local previous = notionDB.language()
+    local observer = js.new(win.MutationObserver, function()
+      local nextLanguage = notionDB.language()
+      if nextLanguage ~= previous then
+        previous = nextLanguage
+        editor.invokeCommand("Widgets: Refresh All")
+      end
+    end)
+    observer.observe(win.document.documentElement, {attributes=true,attributeFilter={"lang"}})
+    win.notionDBLanguageObserver = observer
+  end
+end
+
 do
 notionDB = notionDB or {}
 local F = {}
@@ -29,7 +775,7 @@ end
 
 function F.compile(input)
   if type(input) ~= "string" or #input == 0 or #input > 1024 then
-    return nil, "Formula must contain 1–1024 characters"
+    return nil, tr("Formula must contain 1–1024 characters")
   end
   local function run()
     local tokens, i = {}, 1
@@ -41,7 +787,7 @@ function F.compile(input)
       if skip then size = #skip
       elseif ch == "[" then
         local e = rest:find("]",2,true)
-        if not e or e == 2 then error("Invalid column reference at " .. i,0) end
+        if not e or e == 2 then error(tr("Invalid column reference at ") .. i,0) end
         kind,value,size = "ref",rest:sub(2,e-1),e
       elseif ch == '"' or ch == "'" then
         local j, parts = 2, {}
@@ -50,12 +796,12 @@ function F.compile(input)
           if c == "\\" then
             j = j + 1
             c = rest:sub(j,j)
-            if c ~= ch and c ~= "\\" then error("Invalid string escape",0) end
+            if c ~= ch and c ~= "\\" then error(tr("Invalid string escape"),0) end
           end
           parts[#parts+1] = c
           j = j + 1
         end
-        if j > #rest then error("Unclosed string at " .. i,0) end
+        if j > #rest then error(tr("Unclosed string at ") .. i,0) end
         kind,value,size = "literal",table.concat(parts),j
       else
         local number = rest:match("^%d+%.%d+") or rest:match("^%d+") or rest:match("^%.%d+")
@@ -68,22 +814,22 @@ function F.compile(input)
           if name == "true" or name == "false" then kind,value = "literal",name == "true" end
         elseif precedence[two] then kind,size = two,2
         elseif precedence[ch] or ch == "(" or ch == ")" or ch == "," then kind,size = ch,1
-        else error("Unexpected character at " .. i,0) end
+        else error(tr("Unexpected character at ") .. i,0) end
       end
       if kind then tokens[#tokens+1] = {kind=kind,value=value,pos=i} end
-      if #tokens > 160 then error("Formula has too many tokens",0) end
+      if #tokens > 160 then error(tr("Formula has too many tokens"),0) end
       i = i + size
     end
     tokens[#tokens+1] = {kind="end",pos=i}
     local cursor = 1
     local function take(kind)
       local t = tokens[cursor]
-      if t.kind ~= kind then error("Expected " .. kind .. " at " .. t.pos,0) end
+      if t.kind ~= kind then error(tr("Expected {kind} at {pos}",{kind=kind,pos=t.pos}),0) end
       cursor = cursor + 1
     end
     local parse
     parse = function(minimum, depth)
-      if depth > 24 then error("Formula is nested too deeply",0) end
+      if depth > 24 then error(tr("Formula is nested too deeply"),0) end
       local t = tokens[cursor]
       local left
       if t.kind == "literal" or t.kind == "ref" then
@@ -106,7 +852,7 @@ function F.compile(input)
         end
         take(")")
         left = {kind=t.value,args=args}
-      else error("Expected a value or supported function at " .. t.pos,0) end
+      else error(tr("Expected a value or supported function at ") .. t.pos,0) end
       while true do
         local operator = tokens[cursor].kind
         local p = precedence[operator]
@@ -144,39 +890,39 @@ function F.evaluate(tree, lookup, today)
   local count = 0
   local function visit(node)
     count = count + 1
-    if count > 160 then error("Formula evaluation limit exceeded",0) end
+    if count > 160 then error(tr("Formula evaluation limit exceeded"),0) end
     local op = node.kind
     if op == "literal" then
-      if type(node.value) == "number" and not finite(node.value) then error("Number is not finite",0) end
+      if type(node.value) == "number" and not finite(node.value) then error(tr("Number is not finite"),0) end
       return node.value
     end
     if op == "ref" then
       local v,err = lookup(node.value)
       if err then error(err,0) end
       if v ~= nil and type(v) ~= "boolean" and type(v) ~= "string" and not finite(v) then
-        error("Column must be a scalar: " .. node.value,0)
+        error(tr("Column must be a scalar: ") .. node.value,0)
       end
-      if type(v) == "string" and #v > 4096 then error("Text exceeds 4096 characters",0) end
+      if type(v) == "string" and #v > 4096 then error(tr("Text exceeds 4096 characters"),0) end
       return v
     end
     if op == "today" then
-      if not day(today) then error("Today is unavailable",0) end
+      if not day(today) then error(tr("Today is unavailable"),0) end
       return today
     end
     if op == "if" then
       local cond = visit(node.args[1])
-      if type(cond) ~= "boolean" then error("if expects a true/false condition",0) end
+      if type(cond) ~= "boolean" then error(tr("if expects a true/false condition"),0) end
       if cond then return visit(node.args[2]) end
       return visit(node.args[3])
     end
     if op == "daysBetween" then
       local a,b = day(visit(node.args[1])),day(visit(node.args[2]))
-      if not a or not b then error("daysBetween expects two valid yyyy-mm-dd dates",0) end
+      if not a or not b then error(tr("daysBetween expects two valid yyyy-mm-dd dates"),0) end
       return b-a
     end
     if op == "negative" then
       local n = visit(node.child)
-      if not finite(n) then error("Expected a number",0) end
+      if not finite(n) then error(tr("Expected a number"),0) end
       return -n
     end
     local a,b = visit(node.left),visit(node.right)
@@ -184,28 +930,28 @@ function F.evaluate(tree, lookup, today)
     if op == "!=" then return a ~= b end
     if op == "&" then
       local s = (a == nil and "" or tostring(a)) .. (b == nil and "" or tostring(b))
-      if #s > 4096 then error("Text exceeds 4096 characters",0) end
+      if #s > 4096 then error(tr("Text exceeds 4096 characters"),0) end
       return s
     end
     if op == "<" or op == ">" or op == "<=" or op == ">=" then
       if not ((finite(a) and finite(b)) or (type(a) == "string" and type(b) == "string")) then
-        error("Comparison expects two numbers or two strings",0)
+        error(tr("Comparison expects two numbers or two strings"),0)
       end
       if op == "<" then return a < b end
       if op == ">" then return a > b end
       if op == "<=" then return a <= b end
       return a >= b
     end
-    if not finite(a) or not finite(b) then error("Arithmetic expects two numbers",0) end
+    if not finite(a) or not finite(b) then error(tr("Arithmetic expects two numbers"),0) end
     local value
     if op == "+" then value = a + b
     elseif op == "-" then value = a - b
     elseif op == "*" then value = a * b
     else
-      if b == 0 then error("Division by zero",0) end
+      if b == 0 then error(tr("Division by zero"),0) end
       value = a / b
     end
-    if not finite(value) then error("Result is not finite",0) end
+    if not finite(value) then error(tr("Result is not finite"),0) end
     return value
   end
   local ok,result = pcall(visit,tree)
@@ -224,12 +970,12 @@ function F.cell(columns, row, key, today)
     local target = name
     if not byKey[target] then
       target = byLabel[name]
-      if target == false then return nil,"Ambiguous column: " .. name end
-      if not target then return nil,"Unknown column: " .. name end
+      if target == false then return nil,tr("Ambiguous column: ") .. name end
+      if not target then return nil,tr("Unknown column: ") .. name end
     end
     local col = byKey[target]
     if col.kind ~= "formula" then return row[target] end
-    if active[target] then return nil,"Circular formula: " .. target end
+    if active[target] then return nil,tr("Circular formula: ") .. target end
     if memo[target] then return memo[target].value,memo[target].err end
     active[target] = true
     local ast,err = F.compile(col.expression)
@@ -247,18 +993,18 @@ function notionDB.statusOptions(groups)
   if groups == nil then groups = {
     notStarted={"未着手"},inProgress={"進行中"},complete={"完了"},
   } end
-  if type(groups) ~= "table" then return nil,"Status requires three groups" end
+  if type(groups) ~= "table" then return nil,tr("Status requires three groups") end
   local seen, choices = {}, {}
   for _,group in ipairs(ordered) do
     local options = groups[group]
-    if type(options) ~= "table" or #options == 0 then return nil,"Empty status group: " .. group end
+    if type(options) ~= "table" or #options == 0 then return nil,tr("Empty status group: ") .. group end
     for _,value in ipairs(options) do
       if type(value) ~= "string" or #value > 160 or value:match("^%s*$") or seen[value] then
-        return nil,"Invalid or duplicate status option"
+        return nil,tr("Invalid or duplicate status option")
       end
       seen[value] = true
       choices[#choices+1] = value
-      if #choices > 40 then return nil,"Status must have at most 40 options" end
+      if #choices > 40 then return nil,tr("Status must have at most 40 options") end
     end
   end
   return choices, nil, groups
@@ -312,7 +1058,7 @@ end
 function P.text(v,accounts)
   local out={}
   for _,n in ipairs(P.values(v)) do
-    out[#out+1]=accounts.known[n] and n or "不明なユーザー"
+    out[#out+1]=accounts.known[n] and n or tr("不明なユーザー")
   end
   return table.concat(out,", ")
 end
@@ -332,7 +1078,7 @@ function P.stamp(attrs,flags,creation,accounts)
     if flags and flags[f.flag]==true and (creation or not f.new) then
       if f.by then
         accounts=accounts or P.roster()
-        if not accounts.me then error("No signed-in account available for automatic metadata") end
+        if not accounts.me then error(tr("No signed-in account available for automatic metadata")) end
         attrs[f.key]=accounts.me
       else
         now=now or os.date("!%Y-%m-%dT%H:%M:%SZ")
@@ -364,13 +1110,13 @@ function P.cell(row,c,tag,roster,editable,rendered)
   if not shown or shown=="" then shown="—" end
   if not editable then return dom.span {class="notion-db-path",title=shown,dom.text(shown)} end
   return dom.button {type="button",class="notion-db-person-edit",
-    ["aria-label"]="Edit "..c.label.." · "..(row.displayName or row.name:match("[^/]+$")),
+    ["aria-label"]=tr("Edit ")..c.label.." · "..(row.displayName or row.name:match("[^/]+$")),
     title=shown,onclick=function() notionDB.edit.cell(tag,row,c) end,dom.text(shown)}
 end
 function P.actions(tag,db,key)
   if not db.managed or system.getMode()~="rw" then return nil end
   local c=db.known[key]
-  return {{label="Edit "..c.label,run=function(row) notionDB.edit.cell(tag,row,c) end}}
+  return {{label=tr("Edit ")..c.label,run=function(row) notionDB.edit.cell(tag,row,c) end}}
 end
 
 local kinds = {person=true,text=true, number=true, date=true, select=true, check=true, url=true, relation=true, status=true, formula=true}
@@ -405,37 +1151,37 @@ local function props(c)
 end
 
 local function validateDefinition(dbTag, columns, cover)
-  if not tagSlug(dbTag) then error("Invalid Notion DB tag") end
-  if type(columns) ~= "table" or #columns > 40 then error("Invalid column list") end
+  if not tagSlug(dbTag) then error(tr("Invalid Notion DB tag")) end
+  if type(columns) ~= "table" or #columns > 40 then error(tr("Invalid column list")) end
   local known, properties = {}, {}
   for _, c in ipairs(columns) do
     if type(c) ~= "table" or not validKey(c.key) or known[c.key] or type(c.label) ~= "string" or c.label == "" or #c.label > 160 then
-      error("Invalid or duplicate column")
+      error(tr("Invalid or duplicate column"))
     end
-    if not (kinds[c.kind] or aggregates[c.kind]) then error("Unsupported column type") end
-    if c.kind=="person" and c.multiple~=nil and type(c.multiple)~="boolean" then error("Invalid person mode") end
-    if c.kind == "relation" and not tagSlug(c.target) then error("Invalid target database tag") end
+    if not (kinds[c.kind] or aggregates[c.kind]) then error(tr("Unsupported column type")) end
+    if c.kind=="person" and c.multiple~=nil and type(c.multiple)~="boolean" then error(tr("Invalid person mode")) end
+    if c.kind == "relation" and not tagSlug(c.target) then error(tr("Invalid target database tag")) end
     if c.kind == "select" then
-      if type(c.options) ~= "table" or #c.options == 0 or #c.options > 40 then error("Select requires 1–40 options") end
+      if type(c.options) ~= "table" or #c.options == 0 or #c.options > 40 then error(tr("Select requires 1–40 options")) end
       local seen = {}
       for _, option in ipairs(c.options) do
-        if type(option) ~= "string" or option == "" or #option > 160 or seen[option] then error("Invalid or duplicate option") end
+        if type(option) ~= "string" or option == "" or #option > 160 or seen[option] then error(tr("Invalid or duplicate option")) end
         seen[option] = true
       end
     end
     if c.kind == "formula" then
-      if type(c.expression)~="string" or #c.expression<1 or #c.expression>1024 then error("Invalid formula expression") end
+      if type(c.expression)~="string" or #c.expression<1 or #c.expression>1024 then error(tr("Invalid formula expression")) end
     elseif not aggregates[c.kind] then properties[c.key] = props(c) end
     known[c.key] = c
   end
   for _, c in ipairs(columns) do
     if aggregates[c.kind] then
-      if not known[c.relation] or known[c.relation].kind ~= "relation" then error("Rollup requires a relation") end
-      if c.kind ~= "count" and not validKey(c.field) then error("Rollup requires a target field") end
+      if not known[c.relation] or known[c.relation].kind ~= "relation" then error(tr("Rollup requires a relation")) end
+      if c.kind ~= "count" and not validKey(c.field) then error(tr("Rollup requires a target field")) end
     end
   end
   if cover and (not known[cover] or not (known[cover].kind == "url" or known[cover].kind == "text")) then
-    error("Cover must be a text or URL column")
+    error(tr("Cover must be a text or URL column"))
   end
   return {columns=columns, known=known, cover=cover}, properties
 end
@@ -524,15 +1270,15 @@ end
 -- Each snapshot is compared before compensation. Never remove a path that was
 -- present before this operation, a failed write, or a page whose bytes changed.
 function notionDB.createPages(pages)
-  if readOnly() then error("Space is read-only") end
+  if readOnly() then error(tr("Space is read-only")) end
   local seen, created, pending = {}, {}, nil
   for _, page in ipairs(pages) do
-    if seen[page.path] or hasPage(page.path) then error("Page already exists: " .. page.path) end
+    if seen[page.path] or hasPage(page.path) then error(tr("Page already exists: ") .. page.path) end
     seen[page.path] = true
   end
   local ok, failure = pcall(function()
     for _, page in ipairs(pages) do
-      if hasPage(page.path) then error("Page already exists: " .. page.path) end
+      if hasPage(page.path) then error(tr("Page already exists: ") .. page.path) end
       pending = page.path
       local meta = space.writePage(page.path, page.raw)
       created[#created+1] = {path=page.path, raw=page.raw, meta=meta}
@@ -553,40 +1299,40 @@ function notionDB.createPages(pages)
       if not hasPage(page.path) then return end
       if space.readPageWithMeta then
         local current = space.readPageWithMeta(page.path)
-        if current.text ~= page.raw then error("Page changed") end
+        if current.text ~= page.raw then error(tr("Page changed")) end
         for _, key in ipairs({"created","lastModified"}) do
           if page.meta and page.meta[key] and (not current.meta or current.meta[key] ~= page.meta[key]) then
-            error("Page revision changed")
+            error(tr("Page revision changed"))
           end
         end
       elseif space.readPage(page.path) ~= page.raw then
-        error("Page changed")
+        error(tr("Page changed"))
       end
       space.deletePage(page.path)
       if synced then sync.performFileSync(page.path .. ".md") end
-      if hasPage(page.path) then error("Page still exists after rollback") end
+      if hasPage(page.path) then error(tr("Page still exists after rollback")) end
     end)
     if not reverted then leftovers[#leftovers+1] = page.path end
   end
   local message = tostring(failure)
-  if #leftovers > 0 then message=message .. "; could not roll back: " .. table.concat(leftovers, ", ") end
+  if #leftovers > 0 then message=message .. tr("; could not roll back: ") .. table.concat(leftovers, ", ") end
   error(message)
 end
 
 function notionDB.create(name, slug, columns, cover)
-  if readOnly() then error("Space is read-only") end
-  if type(slug) ~= "string" or #slug > 48 or not slug:match("^[a-z0-9][a-z0-9%-]*$") then error("Use a short database ID with a-z, 0-9 and hyphens") end
-  if not segment(name) then error("Enter a valid name") end
+  if readOnly() then error(tr("Space is read-only")) end
+  if type(slug) ~= "string" or #slug > 48 or not slug:match("^[a-z0-9][a-z0-9%-]*$") then error(tr("Use a short database ID with a-z, 0-9 and hyphens")) end
+  if not segment(name) then error(tr("Enter a valid name")) end
   local dbTag, hub = "notion-db/" .. slug, "Databases/" .. slug
   local generated = "Library/Keitinn/Notion DB Generated/" .. slug
-  if notionDB.definitions[dbTag] or hasPage(generated) then error("Database ID already exists") end
+  if notionDB.definitions[dbTag] or hasPage(generated) then error(tr("Database ID already exists")) end
   for _, pair in ipairs(viewNames) do
-    if hasPage(viewPage(hub,pair[1],pair[2])) then error("A database view path already exists") end
+    if hasPage(viewPage(hub,pair[1],pair[2])) then error(tr("A database view path already exists")) end
   end
   validateDefinition(dbTag, columns, cover)
   local pages = {}
   for _, c in ipairs(columns) do
-    if c.kind == "relation" and c.target ~= dbTag and not notionDB.getDefinition(c.target) then error("Unknown relation target database: " .. c.target) end
+    if c.kind == "relation" and c.target ~= dbTag and not notionDB.getDefinition(c.target) then error(tr("Unknown relation target database: ") .. c.target) end
     if c.kind == "sum" or c.kind == "latest" then
       local rel
       for _, item in ipairs(columns) do if item.key == c.relation and item.kind == "relation" then rel=item end end
@@ -595,7 +1341,7 @@ function notionDB.create(name, slug, columns, cover)
       if not col and rel and rel.target == dbTag then
         for _, item in ipairs(columns) do if item.key == c.field then col=item end end
       end
-      if not col or col.kind ~= (c.kind == "sum" and "number" or "date") then error("Rollup target must be a " .. (c.kind == "sum" and "number" or "date") .. " column") end
+      if not col or col.kind ~= (c.kind == "sum" and "number" or "date") then error(tr("Rollup target must be a {type} column",{type=c.kind=="sum" and tr("number") or tr("Date"):lower()})) end
     end
   end
   for _, pair in ipairs(viewNames) do
@@ -612,10 +1358,10 @@ function notionDB.create(name, slug, columns, cover)
 end
 
 function notionDB.tabs(hub, active, onSelect)
-  local children = {class="notion-db-tabs", role="navigation", ["aria-label"]="Database views"}
+  local children = {class="notion-db-tabs", role="navigation", ["aria-label"]=tr("Database views")}
   for _, pair in ipairs(viewNames) do
     local path = viewPage(hub, pair[1], pair[2])
-    local attributes = {type="button", onclick=function() if onSelect then onSelect(pair[1]) else editor.navigate(path) end end, dom.text(pair[2])}
+    local attributes = {type="button", onclick=function() if onSelect then onSelect(pair[1]) else editor.navigate(path) end end, dom.text(tr(pair[2]))}
     if pair[1] == active then attributes["aria-current"]="page" end
     children[#children+1] = dom.button(attributes)
   end
@@ -690,9 +1436,9 @@ local function rollup(row, spec, targets)
 end
 
 local function addRecord(dbTag, dateKey, dateValue)
-  local title = editor.prompt("Record title")
+  local title = editor.prompt(tr("Record title"))
   if not title then return end
-  if not segment(title) then editor.flashNotification("Invalid record title", "error"); return end
+  if not segment(title) then editor.flashNotification(tr("Invalid record title"), "error"); return end
   local attrs = {tags={dbTag},displayName=title}
   if dateKey and type(dateValue) == "string" then attrs[dateKey] = dateValue:sub(1,10) end
   local path = "Databases/" .. tagSlug(dbTag) .. "/Records/" .. title
@@ -719,6 +1465,7 @@ end
 
 -- Saved view definitions are plain data; inputs are never evaluated as code.
 notionDB.views = {}
+local tr = notionDB.t or function(key) return key end
 local saved = notionDB.views
 local viewKinds = {table=true,board=true,calendar=true,gallery=true}
 local scalarOps={eq=true,empty=true,not_empty=true}
@@ -788,41 +1535,41 @@ function saved.matches(filter,kind,value,today,username)
     ((op=="gt" and value>want) or (op=="lt" and value<want))
 end
 function saved.validate(defs,db)
-  if type(defs)~="table" or #defs<1 or #defs>30 then error("Keep between 1 and 30 views") end
+  if type(defs)~="table" or #defs<1 or #defs>30 then error(tr("Keep between 1 and 30 views")) end
   local names,ids={},{}
   local function groupOK(key)
     local c=db.known[key]
     return c and ((c.kind=="select" and not c.multiple) or c.kind=="check" or c.kind=="status")
   end
   for _,v in ipairs(defs) do
-    if type(v.id)~="string" or not v.id:match("^[%w%-]+$") or #v.id>64 or ids[v.id] then error("Invalid or duplicate view ID") end
-    if type(v.name)~="string" or #v.name>90 or trimView(v.name)=="" or v.name:find("[%c]") or names[trimView(v.name):lower()] then error("Invalid or duplicate view name") end
-    if not viewKinds[v.kind] then error("Unknown view type") end
+    if type(v.id)~="string" or not v.id:match("^[%w%-]+$") or #v.id>64 or ids[v.id] then error(tr("Invalid or duplicate view ID")) end
+    if type(v.name)~="string" or #v.name>90 or trimView(v.name)=="" or v.name:find("[%c]") or names[trimView(v.name):lower()] then error(tr("Invalid or duplicate view name")) end
+    if not viewKinds[v.kind] then error(tr("Unknown view type")) end
     ids[v.id],names[trimView(v.name):lower()]=true,true
-    if v.group and (v.kind~="board" or not groupOK(v.group)) then error("Board grouping needs a single-select, status, or checkbox column") end
-    if v.date and (v.kind~="calendar" or viewKind(db,v.date)~="date") then error("Calendar needs a date column") end
+    if v.group and (v.kind~="board" or not groupOK(v.group)) then error(tr("Board grouping needs a single-select, status, or checkbox column")) end
+    if v.date and (v.kind~="calendar" or viewKind(db,v.date)~="date") then error(tr("Calendar needs a date column")) end
     local keys={}
     for _,key in ipairs(v.visible or {}) do
-      if not db.known[key] or keys[key] then error("Unknown or duplicate visible column") end
+      if not db.known[key] or keys[key] then error(tr("Unknown or duplicate visible column")) end
       keys[key]=true
     end
     keys={}
     for _,rule in ipairs(v.sort or {}) do
-      if not viewKind(db,rule.key) or keys[rule.key] or (rule.desc~=nil and type(rule.desc)~="boolean") then error("Invalid or duplicate sorting column") end
+      if not viewKind(db,rule.key) or keys[rule.key] or (rule.desc~=nil and type(rule.desc)~="boolean") then error(tr("Invalid or duplicate sorting column")) end
       keys[rule.key]=true
     end
-    if #(v.filters or {})>30 then error("Up to 30 filter conditions") end
+    if #(v.filters or {})>30 then error(tr("Up to 30 filter conditions")) end
     for _,f in ipairs(v.filters or {}) do
       local kind=viewKind(db,f.key)
-      if not kind or not (scalarOps[f.op] or (typedOps[kind] or {})[f.op]) then error("Operator does not fit column type") end
-      if (kind=="person" or kind=="audit") and type(f.value)=="string" and f.value:find("@",1,true) then error("Use account names, not email addresses") end
-      if f.op=="me" and f.value~=nil then error("Personal filters store no username") end
+      if not kind or not (scalarOps[f.op] or (typedOps[kind] or {})[f.op]) then error(tr("Operator does not fit column type")) end
+      if (kind=="person" or kind=="audit") and type(f.value)=="string" and f.value:find("@",1,true) then error(tr("Use account names, not email addresses")) end
+      if f.op=="me" and f.value~=nil then error(tr("Personal filters store no username")) end
       if f.op=="within" then
-        if type(f.value)~="number" or f.value%1~=0 or f.value<0 or f.value>3650 then error("Days must be an integer between 0 and 3650") end
+        if type(f.value)~="number" or f.value%1~=0 or f.value<0 or f.value>3650 then error(tr("Days must be an integer between 0 and 3650")) end
       elseif f.op=="before" or (f.op=="eq" and (kind=="date" or kind=="latest")) then
-        if not dayNumber(f.value) then error("Enter a real date (YYYY-MM-DD)") end
+        if not dayNumber(f.value) then error(tr("Enter a real date (YYYY-MM-DD)")) end
       elseif not noValue[f.op] and (naturalValues(kind,f.value)==nil or blank(f.value)) then
-        error("Enter a value matching the column type")
+        error(tr("Enter a value matching the column type"))
       end
     end
   end
@@ -857,7 +1604,7 @@ function saved.apply(rows,v,db,get,today,username)
   return out
 end
 function saved.save(hub,db,defs,isReadOnly,write)
-  if isReadOnly() then error("This space is read-only") end
+  if isReadOnly() then error(tr("This space is read-only")) end
   saved.validate(defs,db)
   return write(hub,defs)
 end
@@ -870,7 +1617,7 @@ end
 local function copyView(value,depth)
   if type(value)~="table" then return value end
   depth=depth or 0
-  if depth>8 then error("Saved view configuration is nested too deeply") end
+  if depth>8 then error(tr("Saved view configuration is nested too deeply")) end
   local out={}
   for k,v in pairs(value) do out[k]=copyView(v,depth+1) end
   return out
@@ -892,8 +1639,9 @@ end
 
 -- Never replace a whole definition using values from a stale dialog. For an
 -- object.update on a record, compare only the fields in the proposed patch.
+local tr = notionDB.t or function(key) return key end
 local function changed()
-  error("他の人が変更しました。開き直してください",0)
+  error(tr("他の人が変更しました。開き直してください"),0)
 end
 local function frontmatter(raw)
   local header=raw:match("^%-%-%-\r?\n(.-)\r?\n%-%-%-[ \t]*\r?\n")
@@ -912,7 +1660,7 @@ local function checkSnapshot(expected, current, fields)
   end
 end
 function notionDB.assertUnchanged(path,expected,fields)
-  if system.getMode()~="rw" then error("Space is read-only",0) end
+  if system.getMode()~="rw" then error(tr("Space is read-only"),0) end
   if type(expected)~="string" then changed() end
   local ok,current=pcall(function()
     if sync and sync.isEnabled and sync.isEnabled() then sync.performFileSync(path..".md") end
@@ -924,7 +1672,7 @@ function notionDB.assertUnchanged(path,expected,fields)
   if editor and editor.getCurrentPage and editor.getCurrentPage()==path then
     checkSnapshot(expected:gsub("\r\n","\n"),editor.getText(),fields)
   end
-  if system.getMode()~="rw" then error("Space is read-only",0) end
+  if system.getMode()~="rw" then error(tr("Space is read-only"),0) end
   return true
 end
 
@@ -932,17 +1680,22 @@ local function hubViews(hub,dbTag)
   local raw=editor.getCurrentPage()==hub and editor.getText() or space.readPage(hub)
   local header=raw:match("^%-%-%-%s*\n(.-)\n%-%-%-%s*\n")
   local attrs=header and yaml.parse(header)
-  if type(attrs)~="table" or attrs.dbTag~=dbTag then error("Database definition does not match the page") end
-  return attrs.dbViews and copyView(attrs.dbViews) or saved.defaults(), raw
+  if type(attrs)~="table" or attrs.dbTag~=dbTag then error(tr("Database definition does not match the page")) end
+  return attrs.dbViews and copyView(attrs.dbViews) or saved.defaults(), raw, not attrs.dbViews
 end
-local function chooseViewValue(message,options,current)
-  if #options==0 then error("No available options") end
-  local valid={}
-  for _,v in ipairs(options) do valid[v]=true end
-  local value=editor.prompt(message.." ["..table.concat(options,", ").."]",current or options[1])
+local function chooseViewValue(message,options,current,translate)
+  if #options==0 then error(tr("No available options")) end
+  -- Only translate fixed settings; user column keys and names are opaque.
+  local valid,display={},{}
+  for i,v in ipairs(options) do
+    local label=translate and tr(v) or v
+    valid[label],valid[v],display[i]=v,v,label
+  end
+  local initial=current or options[1]
+  local value=editor.prompt(message.." ["..table.concat(display,", ").."]",translate and tr(initial) or initial)
   if value==nil then return end
-  if not valid[value] then error("Select one of the listed options") end
-  return value
+  if not valid[value] then error(tr("Select one of the listed options")) end
+  return valid[value]
 end
 local function listColumns(db,accept)
   local keys={}
@@ -952,63 +1705,63 @@ end
 local function typeViewValue(kind,input)
   if kind=="check" then
     if input=="true" then return true elseif input=="false" then return false end
-    error("Enter true or false")
+    error(tr("Enter true or false"))
   end
   if kind=="number" or kind=="count" or kind=="sum" then return tonumber(input) end
   return input
 end
 local function viewConfig(view,db,dbTag)
-  local action=chooseViewValue("View settings",{"kind","filter","remove-filter","sort","remove-sort","columns","group","date","width"})
+  local action=chooseViewValue(tr("View settings"),{"kind","filter","remove-filter","sort","remove-sort","columns","group","date","width"},nil,true)
   if not action then return false end
   if action=="kind" then
-    local kind=chooseViewValue("View type",{"table","board","calendar","gallery"},view.kind)
+    local kind=chooseViewValue(tr("View type"),{"table","board","calendar","gallery"},view.kind,true)
     if not kind then return false end
     view.kind,view.group,view.date=kind,nil,nil
   elseif action=="width" then
-    if view.kind~="table" then error("Use a table view to set local column widths") end
+    if view.kind~="table" then error(tr("Use a table view to set local column widths")) end
     local keys=listColumns(db)
     table.insert(keys,1,"displayName")
-    local key=chooseViewValue("Local column width",keys)
+    local key=chooseViewValue(tr("Local column width"),keys)
     if not key then return false end
     local storage=notionDB.deviceKey(dbTag,view.id)..":width:"..key
-    local value=editor.prompt("Width in rem (6–64), or auto. This browser only.",tostring(clientStore.get(storage) or "auto"))
+    local value=editor.prompt(tr("Width in rem (6–64), or auto. This browser only."),tostring(clientStore.get(storage) or "auto"))
     if not value then return false end
     if value=="auto" then clientStore.set(storage,"auto")
     else
       local n=tonumber(value)
-      if not n or n~=math.floor(n) or n<6 or n>64 then error("Enter an integer from 6 to 64, or auto") end
+      if not n or n~=math.floor(n) or n<6 or n>64 then error(tr("Enter an integer from 6 to 64, or auto")) end
       clientStore.set(storage,n)
     end
     editor.invokeCommand("Widgets: Refresh All")
     return false
   elseif action=="columns" then
     local keys=listColumns(db)
-    local input=editor.prompt("Column keys in display order, comma-separated; * means all; blank means title only. Available: "..table.concat(keys,", "),view.visible and table.concat(view.visible,",") or "*")
+    local input=editor.prompt(tr("Column keys in display order, comma-separated; * means all; blank means title only. Available: ")..table.concat(keys,", "),view.visible and table.concat(view.visible,",") or "*")
     if input==nil then return false end
     if trimView(input)=="*" then view.visible=nil else
       view.visible={}
       for key in input:gmatch("[^,]+") do view.visible[#view.visible+1]=trimView(key) end
     end
   elseif action=="group" or action=="date" then
-    if (action=="group" and view.kind~="board") or (action=="date" and view.kind~="calendar") then error("This setting does not apply to the view type") end
+    if (action=="group" and view.kind~="board") or (action=="date" and view.kind~="calendar") then error(tr("This setting does not apply to the view type")) end
     local keys=listColumns(db,function(c)
       if action=="date" then return c.kind=="date" end
       return c.kind=="check" or c.kind=="status" or (c.kind=="select" and not c.multiple)
     end)
-    local key=chooseViewValue("Column",keys,view[action])
+    local key=chooseViewValue(tr("Column"),keys,view[action])
     if not key then return false end
     view[action]=key
   elseif action=="remove-filter" or action=="remove-sort" then
     local rules=action=="remove-filter" and (view.filters or {}) or (view.sort or {})
     local choices={}
-    for i,r in ipairs(rules) do choices[i]=i..": "..r.key.." "..(labels[r.op] or (r.desc and "descending" or "ascending")).." "..tostring(r.value~=nil and r.value or "") end
-    local choice=chooseViewValue("Remove rule",choices)
+    for i,r in ipairs(rules) do choices[i]=i..": "..r.key.." "..tr(labels[r.op] or (r.desc and "descending" or "ascending")).." "..tostring(r.value~=nil and r.value or "") end
+    local choice=chooseViewValue(tr("Remove rule"),choices)
     if not choice then return false end
     table.remove(rules,tonumber(choice:match("^%d+")))
   else
     local keys=listColumns(db)
     table.insert(keys,1,"displayName")
-    local key=chooseViewValue("Column",keys)
+    local key=chooseViewValue(tr("Column"),keys)
     if not key then return false end
     if action=="filter" then
       local kind=viewKind(db,key)
@@ -1017,19 +1770,19 @@ local function viewConfig(view,db,dbTag)
       for op in pairs(typedOps[kind] or {}) do ops[#ops+1]=op end
       table.sort(ops)
       local options,lookup={},{}
-      for _,op in ipairs(ops) do options[#options+1]=labels[op];lookup[labels[op]]=op end
-      local choice=chooseViewValue("Filter operator",options)
+      for _,op in ipairs(ops) do options[#options+1]=tr(labels[op]);lookup[tr(labels[op])]=op end
+      local choice=chooseViewValue(tr("Filter operator"),options)
       if not choice then return false end
       local op, val=lookup[choice]
       if not noValue[op] then
-        local input=editor.prompt("Filter value")
+        local input=editor.prompt(tr("Filter value"))
         if input==nil then return false end
         if op=="within" then val=tonumber(input) else val=typeViewValue(kind,input) end
       end
       view.filters=view.filters or {}
       view.filters[#view.filters+1]={key=key,op=op,value=val}
     else
-      local direction=chooseViewValue("Sort direction",{"ascending","descending"})
+      local direction=chooseViewValue(tr("Sort direction"),{"ascending","descending"},nil,true)
       if not direction then return false end
       view.sort=view.sort or {}
       view.sort[#view.sort+1]={key=key,desc=direction=="descending"}
@@ -1053,7 +1806,7 @@ local function actionMenu(actions)
     nodes[index].focus()
   end
   trigger=dom.button {
-    type="button",["aria-label"]="View actions",title="View actions",
+    type="button",["aria-label"]=tr("View actions"),title=tr("View actions"),
     ["aria-haspopup"]="menu",["aria-expanded"]="false",
     onclick=function()
       if panel.hasAttribute("hidden") then show(1) else close(true) end
@@ -1084,7 +1837,7 @@ local function actionMenu(actions)
       end,
       dom.text(item.label)}
   end
-  panel=dom.div {class="notion-db-action-menu",["aria-label"]="View actions",role="menu",hidden="",nodes}
+  panel=dom.div {class="notion-db-action-menu",["aria-label"]=tr("View actions"),role="menu",hidden="",nodes}
   local group
   group=dom.div {class="notion-db-menu-group",onfocusout=function(e)
     if not e.relatedTarget or not group.contains(e.relatedTarget) then close(false) end
@@ -1092,10 +1845,10 @@ local function actionMenu(actions)
   return group
 end
 
-function saved.controls(hub,dbTag,db,defs,selected,storageKey)
-  local controls={class="notion-db-tabs",role="navigation",["aria-label"]="Database views"}
+function saved.controls(hub,dbTag,db,defs,selected,storageKey,isDefault)
+  local controls={class="notion-db-tabs",role="navigation",["aria-label"]=tr("Database views")}
   for _,def in ipairs(defs) do
-    local id,name=def.id,def.name
+    local id,name=def.id,isDefault and tr(def.name) or def.name
     controls[#controls+1]=dom.button {type="button",["aria-current"]=id==selected.id and "page" or nil,
       onclick=function() clientStore.set(storageKey,id);editor.invokeCommand("Widgets: Refresh All") end,dom.text(name)}
   end
@@ -1103,16 +1856,16 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
   local function action(label,mutate)
     actions[#actions+1]={label=label,run=function()
       local ok,err=pcall(function()
-        if readOnly() then error("This space is read-only") end
+        if readOnly() then error(tr("This space is read-only")) end
         local latest,before=hubViews(hub,dbTag)
         local index
         for i,v in ipairs(latest) do if v.id==selected.id then index=i;break end end
-        if not index then error("View no longer exists; reload this page") end
+        if not index then error(tr("View no longer exists; reload this page")) end
         local changed,nextId=mutate(latest,index)
         if not changed then return end
         local active
         for _,v in ipairs(latest) do if v.id==(nextId or selected.id) then active=v;break end end
-        if active and not supported(active.kind) then error("Edge版が必要です (SilverBullet Edge is required).") end
+        if active and not supported(active.kind) then error(tr("Edge版が必要です (SilverBullet Edge is required).")) end
         saved.save(hub,notionDB.getDefinition(dbTag) or db,latest,readOnly,function(path,data)
           notionDB.assertUnchanged(path,before)
           object.update({page=path,ref=path},{dbViews=data})
@@ -1132,44 +1885,44 @@ function saved.controls(hub,dbTag,db,defs,selected,storageKey)
     return "view-"..i
   end
   if not readOnly() and object and type(object.update)=="function" then
-    action("Add view",function(list)
-      local name=editor.prompt("New view name")
+    action(tr("Add view"),function(list)
+      local name=editor.prompt(tr("New view name"))
       if name==nil then return false end
-      local kind=chooseViewValue("View type",{"table","board","calendar","gallery"})
+      local kind=chooseViewValue(tr("View type"),{"table","board","calendar","gallery"},nil,true)
       if not kind then return false end
       local id=newId(list)
       list[#list+1]={id=id,name=trimView(name),kind=kind}
       return true,id
     end)
-    action("Rename view",function(list,i)
-      local name=editor.prompt("View name",list[i].name)
+    action(tr("Rename view"),function(list,i)
+      local name=editor.prompt(tr("View name"),list[i].name)
       if name==nil then return false end
       list[i].name=trimView(name);return true
     end)
-    action("Duplicate view",function(list,i)
-      local name=editor.prompt("Duplicate view name",list[i].name.." copy")
+    action(tr("Duplicate view"),function(list,i)
+      local name=editor.prompt(tr("Duplicate view name"),list[i].name.." copy")
       if name==nil then return false end
       local duplicate=copyView(list[i])
       duplicate.id,duplicate.name=newId(list),trimView(name)
       table.insert(list,i+1,duplicate);return true,duplicate.id
     end)
-    action("Delete view",function(list,i)
-      if #list==1 then error("Keep at least one view") end
-      if not editor.confirm("Delete view "..list[i].name.."? Records will not be changed.") then return false end
+    action(tr("Delete view"),function(list,i)
+      if #list==1 then error(tr("Keep at least one view")) end
+      if not editor.confirm(tr("Delete view {name}? Records will not be changed.",{name=list[i].name})) then return false end
       table.remove(list,i);return true,list[math.min(i,#list)].id
     end)
-    action("Move view left",function(list,i)
+    action(tr("Move view left"),function(list,i)
       if i==1 then return false end
       local moving=table.remove(list,i);table.insert(list,i-1,moving);return true
     end)
-    action("Move view right",function(list,i)
+    action(tr("Move view right"),function(list,i)
       if i==#list then return false end
       local moving=table.remove(list,i);table.insert(list,i+1,moving);return true
     end)
-    action("View settings",function(list,i) return viewConfig(list[i],db,dbTag) end)
-    if notionDB.edit then actions[#actions+1]={label="Columns and templates",
+    action(tr("View settings"),function(list,i) return viewConfig(list[i],db,dbTag) end)
+    if notionDB.edit then actions[#actions+1]={label=tr("Columns and templates"),
       run=function() notionDB.edit.open(dbTag) end} end
-    controls[#controls+1]=dom.button {type="button",["aria-label"]="Add view",title="Add view",
+    controls[#controls+1]=dom.button {type="button",["aria-label"]=tr("Add view"),title=tr("Add view"),
       onclick=actions[1].run,dom.text("＋")}
     controls[#controls+1]=actionMenu(actions)
   end
@@ -1198,12 +1951,12 @@ function notionDB.coverContent(value)
         alt="", referrerpolicy="no-referrer", decoding="async",
       }
       image.addEventListener("error", function()
-        image.replaceWith(dom.p {class="notion-db-remote-cover-error",dom.text("Could not load the external image.")})
+        image.replaceWith(dom.p {class="notion-db-remote-cover-error",dom.text(tr("Could not load the external image."))})
       end)
       control.replaceWith(image)
       image.setAttribute("src", remote)
     end,
-    dom.text("External image. Click to show."),
+    dom.text(tr("External image. Click to show.")),
   }
   return control
 end
@@ -1227,19 +1980,54 @@ local function compactField(value)
   return dom.span {class="notion-db-path",title=value,dom.text(value)}
 end
 
+-- Limit native translations to controls returned by our own widget calls.
+-- Do not walk cell contents, card text, column names, links, or other widgets.
+local function translatedWidget(result)
+  if type(result)~="table" or not result.html or not result.html.querySelectorAll
+    or notionDB.language()~="ja" then return result end
+  local controls = result.html.querySelectorAll(
+    "button.sb-table-add-button, button.sb-table-more-button, button.sb-table-clear-filters, .sb-table-no-match > span, " ..
+    "button.sb-board-add, button.sb-board-add-btn, button.sb-board-collapse-btn, div.sb-board-lane-collapsed[role=button], " ..
+    ".sb-cal-view-switch, button.sb-cal-view-btn, button.sb-cal-today-btn, button.sb-cal-prev, button.sb-cal-next")
+  for i=0,controls.length-1 do
+    local el=controls.item(i)
+    local child=el.lastChild
+    if el.getAttribute("role")~="button" and child and child.nodeType==3 and messages.en[child.nodeValue] then
+      child.nodeValue=tr(child.nodeValue)
+    end
+    for _,attr in ipairs({"aria-label","title"}) do
+      local original=el.getAttribute(attr)
+      if original then
+        for _,prefix in ipairs({"Add to ","Collapse ","Expand "}) do
+          if original:sub(1,#prefix)==prefix then
+            el.setAttribute(attr,tr(prefix)..original:sub(#prefix+1))
+            break
+          end
+        end
+        if messages.en[original] then el.setAttribute(attr,tr(original)) end
+      end
+    end
+  end
+  return result
+end
+
 function notionDB.decorateTable(result)
   if type(result) == "table" and result.html then
     result.html.classList.add("notion-db-table-grid")
     result.cssClasses = result.cssClasses or {}
     result.cssClasses[#result.cssClasses+1] = "notion-db-table-container"
   end
-  return result
+  return translatedWidget(result)
+end
+
+local function displayLabel(c)
+  return c.kind=="audit" and tr(c.label) or c.label
 end
 
 function notionDB.render(dbTag, mode, view)
-  if not supported(mode) then return "Edge版が必要です (SilverBullet Edge is required)." end
+  if not supported(mode) then return tr("Edge版が必要です (SilverBullet Edge is required).") end
   local db = notionDB.getDefinition(dbTag)
-  if not db then return "Database schema is not loaded." end
+  if not db then return tr("Database schema is not loaded.") end
   local rows = query[[from row = index.pages(dbTag)]]
   local state = notionDB.deviceKey(dbTag,view and view.id or mode)
   local today=os.date("%Y-%m-%d")
@@ -1278,7 +2066,7 @@ function notionDB.render(dbTag, mode, view)
     if c.kind=="person" or c.by then return P.text(row[c.key],roster) end
     if c.kind == "relation" then return notionDB.relationText(row[c.key],lookupFor(c.target)) end
     local value,err=computed(row,c.key)
-    if err then return "Error: "..tostring(err) end
+    if err then return tr("Error: ")..tostring(err) end
     if value==nil then return "" end
     if type(value)=="table" then
       local parts={}
@@ -1294,18 +2082,18 @@ function notionDB.render(dbTag, mode, view)
   end
   if view then group,dateKey=view.group or group,view.date or dateKey end
   if mode == "board" then
-    if not group then return "Add a select column to use Board." end
+    if not group then return tr("Add a select column to use Board.") end
     local fields={}
     for _,c in ipairs(shown) do
       if c.key~=group then
         local column=c
         if c.kind=="person" or (db.managed and c.kind~="formula" and c.kind~="audit" and not aggregates[c.kind]) then
-          fields[#fields+1]={label=c.label,value=function(row) return display(row,column) end,
+          fields[#fields+1]={label=displayLabel(c),value=function(row) return display(row,column) end,
             render=function(row) return P.cell(row,column,dbTag,roster,not readOnly(),display(row,column)) end,editable=false}
         elseif c.kind=="audit" or c.kind=="formula" or aggregates[c.kind] then
-          fields[#fields+1]={label=c.label,value=function(row) return display(row,column) end,editable=false}
+          fields[#fields+1]={label=displayLabel(c),value=function(row) return display(row,column) end,editable=false}
         else
-          local field={attribute=c.key,label=c.label}
+          local field={attribute=c.key,label=displayLabel(c)}
           if c.kind == "relation" then
             local lookup=lookupFor(c.target)
             field.render=function(row) return notionDB.relationContent(row[column.key],lookup) end
@@ -1314,7 +2102,7 @@ function notionDB.render(dbTag, mode, view)
         end
       end
     end
-    local lanes=db.known[group].kind=="check" and {{value=true,label="Checked"},{value=false,label="Unchecked"}} or nil
+    local lanes=db.known[group].kind=="check" and {{value=true,label=tr("Checked")},{value=false,label=tr("Unchecked")}} or nil
     if lanes then
       local grouped={}
       for i,row in ipairs(rows) do
@@ -1326,13 +2114,13 @@ function notionDB.render(dbTag, mode, view)
       rows=grouped
     end
     local onAdd=notionDB.edit and function(value) return add(nil,nil,{[group]=value}) end or nil
-    return widgets.board(rows,{tag=dbTag,groupBy=group,columns=lanes,fields=fields,editable=not db.managed,readOnly=db.managed,actions=P.actions(dbTag,db,group),stateKey=state,onAdd=onAdd})
+    return translatedWidget(widgets.board(rows,{tag=dbTag,groupBy=group,columns=lanes,fields=fields,editable=not db.managed,readOnly=db.managed,actions=P.actions(dbTag,db,group),stateKey=state,onAdd=onAdd}))
   elseif mode == "calendar" then
-    if not dateKey then return "Add a date column to use Calendar." end
+    if not dateKey then return tr("Add a date column to use Calendar.") end
     local dateStore = state .. ":date-field"
     local chosen = clientStore.get(dateStore)
     if not (view and view.date) and chosen and db.known[chosen] and db.known[chosen].kind == "date" then dateKey=chosen end
-    local picker = {["aria-label"]="Calendar date column",onchange=function(event)
+    local picker = {["aria-label"]=tr("Calendar date column"),onchange=function(event)
       clientStore.set(dateStore,event.target.value)
       editor.invokeCommand("Widgets: Refresh All")
     end}
@@ -1341,14 +2129,14 @@ function notionDB.render(dbTag, mode, view)
         value=column.key, selected=column.key==dateKey and "selected" or nil, dom.text(column.label)
       } end
     end
-    local controls = widget.htmlBlock(dom.label {dom.text("Date column: "), dom.select(picker)})
+    local controls = widget.htmlBlock(dom.label {dom.text(tr("Date column: ")), dom.select(picker)})
     local calendarTitle
     if view and view.visible and #shown>0 then
       calendarTitle=function(row)
         local parts={titleOf(row)}
         for _,c in ipairs(shown) do
           local value=display(row,c)
-          if value~="" then parts[#parts+1]=c.label..": "..value end
+          if value~="" then parts[#parts+1]=displayLabel(c)..": "..value end
         end
         return table.concat(parts," · ")
       end
@@ -1356,9 +2144,10 @@ function notionDB.render(dbTag, mode, view)
     local calendar = widgets.calendar(rows,{tag=dbTag,start=dateKey,endDate=false,views={"month","week"},stateKey=state,title=calendarTitle,
       readOnly=db.managed,actions=P.actions(dbTag,db,dateKey),
       onAdd=function(day) return add(dateKey,day) end})
+    calendar=translatedWidget(calendar)
     return (view and view.date) and calendar or (controls .. "\n\n" .. calendar)
   elseif mode == "gallery" then
-    if #rows == 0 then return "No records yet." end
+    if #rows == 0 then return tr("No records yet.") end
     local cards = {class="notion-db-gallery"}
     for _, row in ipairs(rows) do
       local path, title = row.name, titleOf(row)
@@ -1367,7 +2156,7 @@ function notionDB.render(dbTag, mode, view)
       if cover then items[#items+1] = cover end
       items[#items+1] = dom.button {type="button",onclick=function() editor.navigate(path) end,dom.text(title)}
       if view and view.visible then
-        for _,c in ipairs(shown) do items[#items+1]=dom.p {dom.text(c.label..": "..display(row,c))} end
+        for _,c in ipairs(shown) do items[#items+1]=dom.p {dom.text(displayLabel(c)..": "..display(row,c))} end
       end
       cards[#cards+1] = dom.article(items)
     end
@@ -1375,27 +2164,27 @@ function notionDB.render(dbTag, mode, view)
   end
   if #rows == 0 then
     return widget.htmlBlock(dom.div {
-      dom.p {dom.text("No records yet.")},
+      dom.p {dom.text(tr("No records yet."))},
       not readOnly() and dom.button {type="button",onclick=function()
         if add() then editor.invokeCommand("Widgets: Refresh All") end
-      end,dom.text("Add record")} or nil,
+      end,dom.text(tr("Add record"))} or nil,
     })
   end
-  local columns = {{label="Record",value=titleOf,type="text",sortable=true,filter=true,render=function(row)
+  local columns = {{label=tr("Record"),value=titleOf,type="text",sortable=true,filter=true,render=function(row)
     return dom.button {type="button",class="notion-db-record-link",title=row.name, onclick=function() editor.navigate(row.name) end, dom.text(titleOf(row))}
   end}}
   for _, col in ipairs(shown) do
     local c = col
     if aggregates[c.kind] then
-      columns[#columns+1] = {label=c.label, value=function(row) return computed(row,c.key) end,
+      columns[#columns+1] = {label=displayLabel(c), value=function(row) return computed(row,c.key) end,
         schema=c.kind == "latest" and schema.date() or schema.number(),sortable=true,filter=true}
     elseif c.kind=="person" or (db.managed and c.kind~="formula" and c.kind~="audit") then
-      columns[#columns+1]={label=c.label,value=function(row) return display(row,c) end,
+      columns[#columns+1]={label=displayLabel(c),value=function(row) return display(row,c) end,
         render=function(row) return P.cell(row,c,dbTag,roster,not readOnly(),display(row,c)) end,editable=false}
     elseif c.kind=="audit" or c.kind=="formula" then
-      columns[#columns+1]={label=c.label,value=function(row) return display(row,c) end, editable=false}
+      columns[#columns+1]={label=displayLabel(c),value=function(row) return display(row,c) end, editable=false}
     else
-      local entry = {attribute=c.key,label=c.label,editable=true,sortable=true,filter=true}
+      local entry = {attribute=c.key,label=displayLabel(c),editable=true,sortable=true,filter=true}
       if c.kind == "relation" then
         local lookup = lookupFor(c.target)
         entry.render = function(row) return notionDB.relationContent(row[c.key],lookup) end
@@ -1411,19 +2200,26 @@ end
 function notionDB.page(hub, dbTag, initial)
   local key = notionDB.deviceKey(dbTag)
   local db=notionDB.getDefinition(dbTag)
-  if not db then return "Database schema is not loaded." end
-  local ok,defs=pcall(function() return saved.validate(hubViews(hub,dbTag),db) end)
-  if not ok then return "Invalid saved views: "..tostring(defs) end
+  if not db then return tr("Database schema is not loaded.") end
+  local ok,defs,isDefault=pcall(function()
+    local views,_,defaults=hubViews(hub,dbTag)
+    return saved.validate(views,db),defaults
+  end)
+  if not ok then return tr("Invalid saved views: ")..tostring(defs) end
   local wanted=clientStore.get(key) or initial or "table"
   local selected=defs[1]
   for _,v in ipairs(defs) do if v.id==wanted then selected=v;break end end
-  local controls=saved.controls(hub,dbTag,db,defs,selected,key)
+  local controls=saved.controls(hub,dbTag,db,defs,selected,key,isDefault)
   return controls .. "\n\n" .. notionDB.render(dbTag,selected.kind,selected)
 end
 
 ```
 
 ```space-lua
+local function tr(key, values)
+  if notionDB and notionDB.t then return notionDB.t(key, values) end
+  return key
+end
 local draft
 
 local function clean(value)
@@ -1465,7 +2261,7 @@ end
 
 local function relationChoices()
   local tag = "notion-db"
-  local found, seen = {{"$self","This database"}}, {}
+  local found, seen = {{"$self",tr("This database")}}, {}
   local rows = query[[from p = index.pages(tag)]]
   for _, row in ipairs(rows) do
     local target = row.dbTag
@@ -1483,7 +2279,7 @@ end
 
 local function choices(input, selected, items)
   input.replaceChildren()
-  input.appendChild(dom.option {value="", selected="selected", dom.text("Choose…")})
+  input.appendChild(dom.option {value="", selected="selected", dom.text(tr("Choose…"))})
   for _, item in ipairs(items) do
     input.appendChild(dom.option {value=item[1],selected=item[1]==selected and "selected" or nil, dom.text(item[2])})
   end
@@ -1496,41 +2292,41 @@ local function choice(label, accessibility, selected, items, assign)
 end
 
 local function columnRow(col, i, dbChoices, draftRelations, trackRelation, refreshRelations)
-  local a11y = "Column " .. i
-  local types = {["aria-label"]=a11y .. " type",onchange=function(event)
+  local a11y = tr("Column ") .. i
+  local types = {["aria-label"]=a11y .. tr(" type"),onchange=function(event)
     col.kind=event.target.value
     view.open("notion-db-create",{focus=false})
   end}
   for _, pair in ipairs(kinds) do types[#types+1]=dom.option {
-    value=pair[1],selected=col.kind==pair[1] and "selected" or nil,dom.text(pair[2]),
+    value=pair[1],selected=col.kind==pair[1] and "selected" or nil,dom.text(tr(pair[2])),
   } end
   local fields={class="notion-db-column",
     dom.legend {dom.text(a11y)},
-    field("Label",col.label,function(v) col.label=v; refreshRelations() end,"e.g. Due",a11y .. " label"),
-    field("Key",col.key,function(v) col.key=v; refreshRelations() end,"e.g. col_due",a11y .. " key"),
-    dom.label {dom.text("Type"),dom.select(types)},
+    field(tr("Label"),col.label,function(v) col.label=v; refreshRelations() end,tr("e.g. Due"),a11y .. tr(" label")),
+    field(tr("Key"),col.key,function(v) col.key=v; refreshRelations() end,tr("e.g. col_due"),a11y .. tr(" key")),
+    dom.label {dom.text(tr("Type")),dom.select(types)},
   }
   if col.kind == "select" then
-    fields[#fields+1] = field("Options",col.options,function(v) col.options=v end,"Planned, In progress, Done",a11y .. " options")
+    fields[#fields+1] = field(tr("Options"),col.options,function(v) col.options=v end,tr("Planned, In progress, Done"),a11y .. tr(" options"))
   elseif col.kind == "status" then
-    fields[#fields+1] = field("Not started options",col.notStarted or "未着手",function(v) col.notStarted=v end,"未着手",a11y .. " not started options")
-    fields[#fields+1] = field("In progress options",col.inProgress or "進行中",function(v) col.inProgress=v end,"進行中",a11y .. " in progress options")
-    fields[#fields+1] = field("Complete options",col.complete or "完了",function(v) col.complete=v end,"完了",a11y .. " complete options")
+    fields[#fields+1] = field(tr("Not started options"),col.notStarted or "未着手",function(v) col.notStarted=v end,"未着手",a11y .. tr(" not started options"))
+    fields[#fields+1] = field(tr("In progress options"),col.inProgress or "進行中",function(v) col.inProgress=v end,"進行中",a11y .. tr(" in progress options"))
+    fields[#fields+1] = field(tr("Complete options"),col.complete or "完了",function(v) col.complete=v end,"完了",a11y .. tr(" complete options"))
   elseif col.kind == "formula" then
-    fields[#fields+1] = field("Formula expression",col.expression,function(v) col.expression=v end,"[Amount] * 2",a11y .. " formula expression")
+    fields[#fields+1] = field(tr("Formula expression"),col.expression,function(v) col.expression=v end,"[Amount] * 2",a11y .. tr(" formula expression"))
   elseif col.kind=="person" then
     fields[#fields+1]=dom.label {dom.input {type="checkbox",checked=col.multiple and "checked" or nil,
-      onchange=function(event) col.multiple=event.target.checked==true end},dom.text("Allow multiple people")}
+      onchange=function(event) col.multiple=event.target.checked==true end},dom.text(tr("Allow multiple people"))}
   elseif col.kind == "relation" then
-    fields[#fields+1] = choice("Target database",a11y .. " target database",col.target,dbChoices,function(v) col.target=v end)
+    fields[#fields+1] = choice(tr("Target database"),a11y .. tr(" target database"),col.target,dbChoices,function(v) col.target=v end)
     fields[#fields+1] = dom.label {dom.input {type="checkbox",checked=col.multiple and "checked" or nil,
-      onchange=function(event) col.multiple=event.target.checked == true end},dom.text("Allow multiple related pages")}
+      onchange=function(event) col.multiple=event.target.checked == true end},dom.text(tr("Allow multiple related pages"))}
   elseif col.kind == "count" or col.kind == "sum" or col.kind == "latest" then
-    local label, selector = choice("Relation column",a11y .. " relation column",col.relation,draftRelations(),function(v) col.relation=v end)
+    local label, selector = choice(tr("Relation column"),a11y .. tr(" relation column"),col.relation,draftRelations(),function(v) col.relation=v end)
     fields[#fields+1] = label
     trackRelation(selector,col)
     if col.kind ~= "count" then
-      fields[#fields+1] = field("Target field",col.field,function(v) col.field=v end,"e.g. col_amount",a11y .. " target field")
+      fields[#fields+1] = field(tr("Target field"),col.field,function(v) col.field=v end,tr("e.g. col_amount"),a11y .. tr(" target field"))
     end
   end
   return dom.fieldset(fields)
@@ -1550,7 +2346,7 @@ local function compile(data)
       if c.kind == "formula" then c.expression=clean(raw.expression) end
       if c.kind=="person" then c.multiple=raw.multiple==true end
       if c.kind == "relation" then
-        if not raw.target or raw.target=="" then error("Choose a target database for " .. label) end
+        if not raw.target or raw.target=="" then error(tr("Choose a target database for ") .. label) end
         c.target=raw.target=="$self" and ("notion-db/" .. clean(data.slug)) or raw.target
         c.multiple=raw.multiple==true
       end
@@ -1561,20 +2357,20 @@ local function compile(data)
       output[#output+1]=c
     end
   end
-  if #output==0 then error("Add at least one column") end
+  if #output==0 then error(tr("Add at least one column")) end
   local cover=clean(data.cover)
   return output, cover ~= "" and cover or nil
 end
 
 view.define {
-  name="notion-db-create", title="Create database", dock="modal",refreshOnOpen=true,
+  name="notion-db-create", title=tr("Create database"), dock="modal",refreshOnOpen=true,
   content=function()
-    if not draft then return dom.div {dom.text("Open with Notion DB: Create database.")} end
+    if not draft then return dom.div {dom.text(tr("Open with Notion DB: Create database."))} end
     local data=draft
     local items={class="notion-db-form"}
-    items[#items+1]=field("Database name",data.name,function(v) data.name=v end,"Project tracker")
-    items[#items+1]=field("Database ID",data.slug,function(v) data.slug=v end,"project-tracker")
-    items[#items+1]=field("Gallery cover column key (optional)",data.cover,function(v) data.cover=v end,"col_cover")
+    items[#items+1]=field(tr("Database name"),data.name,function(v) data.name=v end,tr("Project tracker"))
+    items[#items+1]=field(tr("Database ID"),data.slug,function(v) data.slug=v end,"project-tracker")
+    items[#items+1]=field(tr("Gallery cover column key (optional)"),data.cover,function(v) data.cover=v end,"col_cover")
     local dbChoices, trackedRelations = relationChoices(), {}
     local function draftRelations()
       local relations, nonempty = {}, 0
@@ -1596,10 +2392,10 @@ view.define {
     end
     for i,col in ipairs(data.rows) do items[#items+1]=columnRow(col,i,dbChoices,draftRelations,trackRelation,refreshRelations) end
     items[#items+1]=dom.button {type="button",onclick=function()
-      if #data.rows>=40 then editor.flashNotification("Maximum of 40 columns", "error"); return end
+      if #data.rows>=40 then editor.flashNotification(tr("Maximum of 40 columns"), "error"); return end
       data.rows[#data.rows+1]={kind="text"}
       view.open("notion-db-create",{focus=false})
-    end,dom.text("Add column")}
+    end,dom.text(tr("Add column"))}
     items[#items+1]=dom.button {type="button",onclick=function()
       if data.busy then return end
       data.busy=true
@@ -1612,8 +2408,8 @@ view.define {
       draft=nil
       editor.hidePanel("modal")
       editor.navigate(result)
-      editor.flashNotification("Database created")
-    end,dom.text("Create database")}
+      editor.flashNotification(tr("Database created"))
+    end,dom.text(tr("Create database"))}
     return dom.div(items)
   end,
 }
@@ -1683,6 +2479,10 @@ command.define {
 -- Phase B: database editing. All previews are data, never Lua source.
 notionDB = notionDB or {}
 notionDB.edit = {}
+local function tr(key, values)
+  if notionDB and notionDB.t then return notionDB.t(key, values) end
+  return key
+end
 do
 local M = notionDB.edit
 local types = {"text","number","date","select","check","url","relation","status","formula","person"}
@@ -1703,8 +2503,8 @@ local function title(v)
   return type(v)=="string" and #v<=100 and v:match("%S") and not v:match("^%.") and not v:find("[%c/\\:%[%]#?|*<>%\"]")
 end
 local function validLabel(cols,label,ignore)
-  need(type(label)=="string" and label:match("%S") and #label<=160,"Invalid column label")
-  for _,c in ipairs(cols) do need(c.key==ignore or c.label~=label,"Duplicate column label") end
+  need(type(label)=="string" and label:match("%S") and #label<=160,tr("Invalid column label"))
+  for _,c in ipairs(cols) do need(c.key==ignore or c.label~=label,tr("Duplicate column label")) end
 end
 local function options(c)
   if c.kind == "select" then return c.options or {} end
@@ -1758,7 +2558,7 @@ end
 local function backup(attrs,key,old)
   local name,n="notionDBPreviousValues",1
   while attrs[name]~=nil do
-    n=n+1; need(n<=100,"Too many backup fields; no changes made")
+    n=n+1; need(n<=100,tr("Too many backup fields; no changes made"))
     name="notionDBPreviousValues"..n
   end
   attrs[name]={[key]=copy(old)}
@@ -1769,21 +2569,21 @@ function M.plan(hub, rows, op)
   local c,i=column(cols,op.key)
   local transform, count, invalid, invalidTemplates = nil,0,0,0
   if op.kind=="add" then
-    need(#cols<40 and not c and op.column and not column(cols,op.column.key), "Duplicate column key or column limit reached")
+    need(#cols<40 and not c and op.column and not column(cols,op.column.key), tr("Duplicate column key or column limit reached"))
     validLabel(cols,op.column.label)
     cols[#cols+1]=copy(op.column)
   else
-    need(c,"Unknown column")
+    need(c,tr("Unknown column"))
     if op.kind=="rename" then validLabel(cols,op.label,c.key); c.label=op.label
     elseif op.kind=="move" then
-      local by=need(op.by==1 or op.by==-1,"Invalid direction") and op.by
-      need(cols[i+by],"Column already at edge")
+      local by=need(op.by==1 or op.by==-1,tr("Invalid direction")) and op.by
+      need(cols[i+by],tr("Column already at edge"))
       cols[i],cols[i+by]=cols[i+by],cols[i]
     elseif op.kind=="delete" or op.kind=="type" then
-      for _,other in ipairs(cols) do need(other.relation~=c.key and other.field~=c.key,"A rollup depends on this column") end
+      for _,other in ipairs(cols) do need(other.relation~=c.key and other.field~=c.key,tr("A rollup depends on this column")) end
       if op.kind=="delete" then table.remove(cols,i); transform=function(v) return nil,true,v~=nil end
       else
-        need(op.column and op.column.key==c.key and op.column.kind~=c.kind,"Choose a different type")
+        need(op.column and op.column.key==c.key and op.column.kind~=c.kind,tr("Choose a different type"))
         cols[i]=copy(op.column)
         transform=function(v)
           if v==nil then return nil,true,false end
@@ -1794,13 +2594,13 @@ function M.plan(hub, rows, op)
       if hub.dbCover==c.key then hub.dbCover=nil end
       dropViewRefs(hub,c.key)
     elseif op.kind=="option" then
-      need(c.kind=="status" or c.kind=="select","Not a choice column")
+      need(c.kind=="status" or c.kind=="select",tr("Not a choice column"))
       local all=options(c)
       local list=c.options
-      if c.kind=="status" then need(oneOf(groups,op.group),"Choose a status group"); list=c.groups[op.group] end
+      if c.kind=="status" then need(oneOf(groups,op.group),tr("Choose a status group")); list=c.groups[op.group] end
       local index; for j,option in ipairs(list) do if option==op.old then index=j end end
-      need(not op.old or index,"Option was not found in this group")
-      need(not op.new or (#op.new<=160 and op.new:match("%S") and not oneOf(all,op.new)), "Duplicate or invalid option")
+      need(not op.old or index,tr("Option was not found in this group"))
+      need(not op.new or (#op.new<=160 and op.new:match("%S") and not oneOf(all,op.new)), tr("Duplicate or invalid option"))
       if index and op.new then list[index]=op.new elseif index then table.remove(list,index) elseif op.new then list[#list+1]=op.new end
       if index then
         transform=function(v) if v==op.old then return op.new,true,true end; return v,true,false end
@@ -1813,7 +2613,7 @@ function M.plan(hub, rows, op)
           end
         end
       end
-    else error("Unknown column operation",0) end
+    else error(tr("Unknown column operation"),0) end
   end
   local updates={}
   if transform then
@@ -1837,19 +2637,19 @@ function M.plan(hub, rows, op)
 end
 local function parse(raw)
   local head,body=raw:match("^%-%-%-\r?\n(.-)\r?\n%-%-%-[ \t]*\r?\n(.*)$")
-  need(head,"Cannot safely read page frontmatter")
+  need(head,tr("Cannot safely read page frontmatter"))
   local attrs=yaml.parse(head)
-  need(type(attrs)=="table","Invalid frontmatter")
+  need(type(attrs)=="table",tr("Invalid frontmatter"))
   return attrs,body
 end
 local function packed(attrs,body) return "---\n"..yaml.stringify(attrs):gsub("\n$","").."\n---\n"..body end
-local function rw() need(system.getMode()=="rw","Space is read-only") end
-local function hubName(tag) return "Databases/"..need(type(tag)=="string" and tag:match("^notion%-db/([a-z0-9%-]+)$"),"Invalid DB ID") end
+local function rw() need(system.getMode()=="rw",tr("Space is read-only")) end
+local function hubName(tag) return "Databases/"..need(type(tag)=="string" and tag:match("^notion%-db/([a-z0-9%-]+)$"),tr("Invalid DB ID")) end
 local function load(tag)
   local name=hubName(tag)
   local raw=space.readPage(name)
   local attrs,body=parse(raw)
-  need(attrs.dbTag==tag and type(attrs.dbColumns)=="table","Database definition mismatch")
+  need(attrs.dbTag==tag and type(attrs.dbColumns)=="table",tr("Database definition mismatch"))
   return name,raw,attrs,body
 end
 local function scan(tag)
@@ -1895,7 +2695,7 @@ local function apply(pages)
       notionDB.assertUnchanged(p.name,p.before)
       tried[#tried+1]=p
       writeCheckedPage(p.name,p.before,p.after)
-      need(space.readPage(p.name)==p.after,"Page could not be verified: "..p.name)
+      need(space.readPage(p.name)==p.after,tr("Page could not be verified: ")..p.name)
     end
   end)
   if not ok then
@@ -1905,14 +2705,14 @@ local function apply(pages)
       local restored=pcall(function()
         local current=space.readPage(p.name)
         if current==p.before then return end
-        need(current==p.after,"Page changed externally")
+        need(current==p.after,tr("Page changed externally"))
         notionDB.assertUnchanged(p.name,p.after)
         writeCheckedPage(p.name,p.after,p.before)
-        need(space.readPage(p.name)==p.before,"Restore verification failed")
+        need(space.readPage(p.name)==p.before,tr("Restore verification failed"))
       end)
       if not restored then failures[#failures+1]=p.name end
     end
-    error(tostring(err)..(#failures>0 and ("; not restored: "..table.concat(failures,", ")) or ""),0)
+    error(tostring(err)..(#failures>0 and (tr("; not restored: ")..table.concat(failures,", ")) or ""),0)
   end
 end
 M.apply=apply
@@ -1925,20 +2725,20 @@ local function saveOp(tag,op,opening)
   local dest,pages,count,invalid,invalidTemplates=M.plan(hub,rows,op)
   local warning=""
   if invalid>0 or invalidTemplates>0 then
-    warning=" "..invalid.." record(s) and "..invalidTemplates.." template(s) cannot be converted; their cells will become empty. Original values will be kept in separate notionDBPreviousValues backup fields."
+    warning=tr(" {records} record(s) and {templates} template(s) cannot be converted; their cells will become empty. Original values will be kept in separate notionDBPreviousValues backup fields.",{records=invalid,templates=invalidTemplates})
   end
-  if alters and not editor.confirm("This change affects "..count.." existing record(s)."..warning.." Apply it?",{destructive=true}) then return end
+  if alters and not editor.confirm(tr("This change affects {count} existing record(s).{warning} Apply it?",{count=count,warning=warning}),{destructive=true}) then return end
   if alters then
     local after=scan(tag)
-    need(#rows==#after,"Records changed; retry the preview")
-    for i,row in ipairs(rows) do need(row.name==after[i].name and row.before==after[i].before,"Records changed; retry the preview") end
+    need(#rows==#after,tr("Records changed; retry the preview"))
+    for i,row in ipairs(rows) do need(row.name==after[i].name and row.before==after[i].before,tr("Records changed; retry the preview")) end
   end
   if notionDB.validate then notionDB.validate(tag,dest.dbColumns,dest.dbCover) end
   for _,page in ipairs(pages) do notionDB.people.stamp(page.attrs,dest.dbAudit,false) end
   pages[#pages+1]={name=name,before=raw,attrs=dest,body=body}
   apply(pages)
   notionDB.register(tag,dest.dbColumns,dest.dbCover,true)
-  editor.flashNotification("Database updated")
+  editor.flashNotification(tr("Database updated"))
 end
 M.saveOp=saveOp
 local function guard(f)
@@ -1959,7 +2759,7 @@ local function split(value)
   local result={}
   for word in value:gmatch("[^,]+") do
     word=word:gsub("^%s+",""):gsub("%s+$","")
-    if word~="" then need(not oneOf(result,word),"Duplicate option"); result[#result+1]=word end
+    if word~="" then need(not oneOf(result,word),tr("Duplicate option")); result[#result+1]=word end
   end
   return result
 end
@@ -1970,17 +2770,17 @@ local function pickPeople(c,prior)
   local previous=people.values(prior)
   for _,n in ipairs(previous) do wanted[n]=true end
   if not c.multiple then
-    local names={"Clear assignment"}
+    local names={tr("Clear assignment")}
     for _,n in ipairs(roster.names) do names[#names+1]=n end
-    local index=choose("Person · "..c.label,names)
+    local index=choose(tr("Person · ")..c.label,names)
     if not index then return nil,false end
     if index==1 then return nil,true end
     return names[index],true
   end
   while true do
-    local names={"Save assignments"}
+    local names={tr("Save assignments")}
     for _,n in ipairs(roster.names) do names[#names+1]=(wanted[n] and "✓ " or "+ ")..n end
-    local index=choose("People · "..c.label,names)
+    local index=choose(tr("People · ")..c.label,names)
     if not index then return nil,false end
     if index==1 then break end
     local n=roster.names[index-1]
@@ -1989,7 +2789,7 @@ local function pickPeople(c,prior)
   -- Removed accounts are not offered as choices, nor discarded by other edits.
   for _,n in ipairs(previous) do
     if not roster.known[n] then
-      need(type(n)=="string" and not n:find("[%c%s@]"),"Invalid existing account; no changes made")
+      need(type(n)=="string" and not n:find("[%c%s@]"),tr("Invalid existing account; no changes made"))
       selected[#selected+1]=n
     end
   end
@@ -2008,24 +2808,24 @@ function M.cell(tag,row,c)
     rw()
     local hub,hubBefore,def=load(tag)
     local declared=column(def.dbColumns,c.key)
-    need(declared and declared.kind==c.kind and yaml.stringify(declared)==yaml.stringify(c),"他の人が変更しました。開き直してください")
+    need(declared and declared.kind==c.kind and yaml.stringify(declared)==yaml.stringify(c),tr("他の人が変更しました。開き直してください"))
     local before=space.readPage(row.name)
     local attrs=parse(before)
-    need(oneOf(attrs.tags,tag) and same(attrs[c.key],row[c.key]),"他の人が変更しました。開き直してください")
+    need(oneOf(attrs.tags,tag) and same(attrs[c.key],row[c.key]),tr("他の人が変更しました。開き直してください"))
     local prior=attrs[c.key]
     local new
     if c.kind=="person" then
       local ok;new,ok=pickPeople(c,prior);if not ok then return end
     elseif c.kind=="select" or c.kind=="status" then
-      local opts={"Clear value"};for _,v in ipairs(options(c)) do opts[#opts+1]=v end
+      local opts={tr("Clear value")};for _,v in ipairs(options(c)) do opts[#opts+1]=v end
       local i=choose(c.label,opts);if not i then return end
       if i>1 then new=opts[i] end
     elseif c.kind=="check" then
-      local i=choose(c.label,{"Checked","Unchecked"});if not i then return end
+      local i=choose(c.label,{tr("Checked"),tr("Unchecked")});if not i then return end
       new=i==1
     elseif c.kind=="relation" then
       local records=scan(c.target)
-      local names={"Clear relation"}
+      local names={tr("Clear relation")}
       for i,r in ipairs(records) do names[i+1]=r.attrs.displayName or r.name:match("[^/]+$") end
       local i=choose(c.label,names);if not i then return end
       if i>1 then
@@ -2040,10 +2840,10 @@ function M.cell(tag,row,c)
     else
       local s=prompt(c.label,prior~=nil and tostring(prior) or "")
       if not s then return end
-      local ok;new,ok=M.convert(c,s);need(ok,"Value does not match "..c.label)
+      local ok;new,ok=M.convert(c,s);need(ok,tr("Value does not match ")..c.label)
     end
     if same(prior,new) then return end
-    if prior~=nil and (new==nil or c.kind=="person" or c.kind=="relation") and not editor.confirm("Replace the existing "..c.label.." value on this record?") then return end
+    if prior~=nil and (new==nil or c.kind=="person" or c.kind=="relation") and not editor.confirm(tr("Replace the existing {name} value on this record?",{name=c.label})) then return end
     local patch={[c.key]=new}
     people.stamp(patch,def.dbAudit,false)
     rw()
@@ -2051,7 +2851,7 @@ function M.cell(tag,row,c)
       notionDB.assertUnchanged(hub,hubBefore)
       notionDB.assertUnchanged(row.name,before,{c.key})
     else
-      need(space.readPage(hub)==hubBefore and space.readPage(row.name)==before,"他の人が変更しました。開き直してください")
+      need(space.readPage(hub)==hubBefore and space.readPage(row.name)==before,tr("他の人が変更しました。開き直してください"))
     end
     object.update({page=row.name,ref=row.name},patch,new==nil and {remove={c.key}} or {})
     editor.invokeCommand("Widgets: Refresh All")
@@ -2060,12 +2860,12 @@ end
 local function chooseAudit(tag,before,attrs,body)
   local flags=copy(attrs.dbAudit or {})
   local list={}
-  for i,f in ipairs(people.fields) do list[i]=(flags[f.flag] and "Disable " or "Enable ")..f.label end
-  local n=choose("Automatic columns",list)
+  for i,f in ipairs(people.fields) do list[i]=(flags[f.flag] and tr("Disable ") or tr("Enable "))..tr(f.label) end
+  local n=choose(tr("Automatic columns"),list)
   if not n then return end
   local f=people.fields[n]
   local enabled=not flags[f.flag]
-  if not editor.confirm(list[n].."? Existing record values are retained. When update tracking is on, use the cell and card actions instead of dragging.") then return end
+  if not editor.confirm(list[n]..tr("? Existing record values are retained. When update tracking is on, use the cell and card actions instead of dragging.")) then return end
   flags[f.flag]=enabled
   attrs.dbAudit=flags
   if not enabled then dropViewRefs(attrs,f.key) end
@@ -2078,41 +2878,45 @@ local function chooseAudit(tag,before,attrs,body)
 end
 
 local function spec(tag,key,label)
-  local choice=choose("Column type",types)
+  local labels={}
+  for i,kind in ipairs(types) do
+    labels[i]=kind=="date" and tr("Date"):lower() or tr(kind)
+  end
+  local choice=choose(tr("Column type"),labels)
   if not choice then return end
   local c={key=key,label=label,kind=types[choice]}
-  if c.kind=="person" then c.multiple=editor.confirm("Allow multiple people?")
+  if c.kind=="person" then c.multiple=editor.confirm(tr("Allow multiple people?"))
   elseif c.kind=="select" then
-    local s=prompt("Comma-separated options")
+    local s=prompt(tr("Comma-separated options"))
     if not s then return end
-    c.options=split(s); need(#c.options>0,"Add at least one option")
+    c.options=split(s); need(#c.options>0,tr("Add at least one option"))
   elseif c.kind=="status" then
     c.groups={notStarted={"未着手"},inProgress={"進行中"},complete={"完了"}}
   elseif c.kind=="formula" then
-    c.expression=prompt("Formula: use stable column keys, e.g. [col_cost] * 2")
+    c.expression=prompt(tr("Formula: use stable column keys, e.g. [col_cost] * 2"))
     if not c.expression then return end
-    need(c.expression:match("%S"),"Enter a formula")
+    need(c.expression:match("%S"),tr("Enter a formula"))
   elseif c.kind=="relation" then
-    c.target=prompt("Target DB tag",tag)
+    c.target=prompt(tr("Target DB tag"),tag)
     if not c.target then return end
-    need(c.target==tag or notionDB.definitions[c.target],"Unknown target database")
-    c.multiple=editor.confirm("Allow multiple linked pages?")
+    need(c.target==tag or notionDB.definitions[c.target],tr("Unknown target database"))
+    c.multiple=editor.confirm(tr("Allow multiple linked pages?"))
   end
   return c
 end
 local function relationDefault(c,v)
   local function ref(value)
-    need(type(value)=="string","Relation default must reference a page")
+    need(type(value)=="string",tr("Relation default must reference a page"))
     local name=value:match("^%[%[([^%[%]#|]+)%]%]$") or value
     local attrs=parse(space.readPage(name))
-    need(oneOf(attrs.tags,c.target),"Relation default must be a record of "..c.target)
+    need(oneOf(attrs.tags,c.target),tr("Relation default must be a record of ")..c.target)
     return "[["..name.."]]"
   end
   if not c.multiple then return ref(v) end
-  need(type(v)=="table","Multiple relations require a list")
+  need(type(v)=="table",tr("Multiple relations require a list"))
   local out={}
   for i,item in pairs(v) do
-    need(type(i)=="number" and i%1==0 and i>=1 and i<=#v,"Multiple relations require a list")
+    need(type(i)=="number" and i%1==0 and i>=1 and i<=#v,tr("Multiple relations require a list"))
     out[i]=ref(item)
   end
   return out
@@ -2121,62 +2925,62 @@ local function template(tag,opening)
   local name,raw,attrs,body=load(tag)
   notionDB.assertUnchanged(name,opening)
   local templates=attrs.dbTemplates or {}
-  local actions={"Add template"}
+  local actions={tr("Add template")}
   for i,t in ipairs(templates) do actions[i+1]=t.name end
-  local pick=choose("Record templates",actions)
+  local pick=choose(tr("Record templates"),actions)
   if not pick then return end
   local old=templates[pick-1]
   if old then
-    local action=choose(old.name,{"Edit template","Delete template"})
+    local action=choose(old.name,{tr("Edit template"),tr("Delete template")})
     if not action then return end
     if action==2 then
-      if not editor.confirm("Delete template '"..old.name.."'? Existing records are unchanged.") then return end
+      if not editor.confirm(tr("Delete template '{name}'? Existing records are unchanged.",{name=old.name})) then return end
       table.remove(templates,pick-1)
       attrs.dbTemplates=templates
       apply({{name=name,before=raw,attrs=attrs,body=body}})
       return
     end
   end
-  local label=prompt("Template name",old and old.name or "")
+  local label=prompt(tr("Template name"),old and old.name or "")
   if not label then return end
-  need(title(label),"Invalid template name")
-  for _,t in ipairs(templates) do need(t==old or t.name~=label,"Duplicate template name") end
-  local text=prompt("Markdown body (use \\n for newlines)",old and old.body:gsub("\n","\\n") or "")
+  need(title(label),tr("Invalid template name"))
+  for _,t in ipairs(templates) do need(t==old or t.name~=label,tr("Duplicate template name")) end
+  local text=prompt(tr("Markdown body (use \\n for newlines)"),old and old.body:gsub("\n","\\n") or "")
   if not text then return end
-  local defaults=prompt("Initial values as YAML (use \\n for newlines)", old and yaml.stringify(old.values):gsub("\n","\\n") or "{}")
+  local defaults=prompt(tr("Initial values as YAML (use \\n for newlines)"), old and yaml.stringify(old.values):gsub("\n","\\n") or "{}")
   if not defaults then return end
   local input=yaml.parse(defaults:gsub("\\n","\n"))
-  need(type(input)=="table","Initial values must be a YAML mapping")
+  need(type(input)=="table",tr("Initial values must be a YAML mapping"))
   local values={}
   for key,v in pairs(input) do
-    local c=need(column(attrs.dbColumns,key),"Unknown initial value column: "..tostring(key))
+    local c=need(column(attrs.dbColumns,key),tr("Unknown initial value column: ")..tostring(key))
     if c.kind=="relation" then values[key]=relationDefault(c,v)
     else
-      local value,valid=M.convert(c,v); need(valid,"Invalid initial value for "..key)
+      local value,valid=M.convert(c,v); need(valid,tr("Invalid initial value for ")..key)
       values[key]=value
     end
   end
-  need(#templates<40 or old,"Too many templates")
+  need(#templates<40 or old,tr("Too many templates"))
   local nextTemplate=copy(old or {})
   nextTemplate.name,nextTemplate.values,nextTemplate.body=label,values,text:gsub("\\n","\n")
   templates[old and pick-1 or #templates+1]=nextTemplate
   attrs.dbTemplates=templates
   apply({{name=name,before=raw,attrs=attrs,body=body}})
-  editor.flashNotification("Template saved")
+  editor.flashNotification(tr("Template saved"))
 end
 function M.open(tag)
   guard(function()
     rw()
     local _,auditBefore,data,auditBody=load(tag)
-    local actions={"Add column","Record templates"}
+    local actions={tr("Add column"),tr("Record templates")}
     for i,c in ipairs(data.dbColumns) do actions[i+2]=c.label.." ("..c.key..")" end
-    actions[#actions+1]="Automatic columns"
-    local selected=choose("Database settings",actions)
+    actions[#actions+1]=tr("Automatic columns")
+    local selected=choose(tr("Database settings"),actions)
     if selected==#actions then return chooseAudit(tag,auditBefore,data,auditBody) end
     if not selected then return end
     if selected==2 then return template(tag,auditBefore) end
     if selected==1 then
-      local label=prompt("New column label")
+      local label=prompt(tr("New column label"))
       if not label then return end
       local key="col_"..label:lower():gsub("[^a-z0-9_]+","_"):gsub("^_+",""):gsub("_+$","")
       if not key:match("^col_[a-z0-9]") then key="col_field" end
@@ -2188,24 +2992,24 @@ function M.open(tag)
       return
     end
     local c=data.dbColumns[selected-2]
-    local action=choose(c.label,{"Rename","Move up","Move down","Delete","Change type","Edit options"})
+    local action=choose(c.label,{tr("Rename"),tr("Move up"),tr("Move down"),tr("Delete"),tr("Change type"),tr("Edit options")})
     if not action then return end
     local op={key=c.key}
-    if action==1 then op.kind="rename"; op.label=prompt("Column label (formulas using the old label may show an error; stable keys keep working)",c.label); if not op.label then return end
+    if action==1 then op.kind="rename"; op.label=prompt(tr("Column label (formulas using the old label may show an error; stable keys keep working)"),c.label); if not op.label then return end
     elseif action==2 or action==3 then op.kind="move"; op.by=action==2 and -1 or 1
     elseif action==4 then op.kind="delete"
     elseif action==5 then op.kind="type"; op.column=spec(tag,c.key,c.label); if not op.column then return end
     elseif action==6 then
-      need(c.kind=="status" or c.kind=="select","Not a choice column")
+      need(c.kind=="status" or c.kind=="select",tr("Not a choice column"))
       op.kind="option"
       local list=c.options
-      if c.kind=="status" then local g=choose("Status group",{"Not started","In progress","Done"}); if not g then return end; op.group=groups[g]; list=c.groups[op.group] end
-      local choices={"Add option"}; for i,v in ipairs(list) do choices[i+1]=v end
-      local j=choose("Options",choices); if not j then return end
+      if c.kind=="status" then local g=choose(tr("Status group"),{tr("Not started"),tr("In progress"),tr("Done")}); if not g then return end; op.group=groups[g]; list=c.groups[op.group] end
+      local choices={tr("Add option")}; for i,v in ipairs(list) do choices[i+1]=v end
+      local j=choose(tr("Options"),choices); if not j then return end
       op.old=list[j-1]
-      local operation=not op.old and 1 or choose(op.old,{"Rename option","Delete option"})
+      local operation=not op.old and 1 or choose(op.old,{tr("Rename option"),tr("Delete option")})
       if not operation then return end
-      if operation==1 then op.new=prompt("Option label",op.old or ""); if not op.new then return end end
+      if operation==1 then op.new=prompt(tr("Option label"),op.old or ""); if not op.new then return end end
     end
     saveOp(tag,op,auditBefore)
   end)
@@ -2216,20 +3020,20 @@ function M.addRecord(tag,dateKey,dateValue,defaults)
     local name,opened,data=load(tag)
     local chosen
     if #(data.dbTemplates or {})>0 then
-      local names={"Blank record"}
+      local names={tr("Blank record")}
       for i,t in ipairs(data.dbTemplates) do names[i+1]=t.name end
-      local i=choose("Record template",names)
+      local i=choose(tr("Record template"),names)
       if not i then return end
       chosen=data.dbTemplates[i-1]
     end
-    local label=prompt("Record title")
+    local label=prompt(tr("Record title"))
     if not label then return end
-    need(title(label),"Invalid record title")
+    need(title(label),tr("Invalid record title"))
     local attrs=copy(chosen and chosen.values or {})
     for key,value in pairs(attrs) do
-      local c=need(column(data.dbColumns,key),"Template has unknown column: "..key)
+      local c=need(column(data.dbColumns,key),tr("Template has unknown column: ")..key)
       if c.kind=="relation" then attrs[key]=relationDefault(c,value)
-      else local checked,valid=M.convert(c,value); need(valid,"Invalid template value for "..key); attrs[key]=checked end
+      else local checked,valid=M.convert(c,value); need(valid,tr("Invalid template value for ")..key); attrs[key]=checked end
     end
     for key,value in pairs(defaults or {}) do
       local c=column(data.dbColumns,key)
@@ -2240,7 +3044,7 @@ function M.addRecord(tag,dateKey,dateValue,defaults)
     if dateKey and type(dateValue)=="string" and validDate(dateValue:sub(1,10)) then attrs[dateKey]=dateValue:sub(1,10) end
     local path=name.."/Records/"..label
     rw()
-    need(not space.pageExists(path),"A record with this name already exists")
+    need(not space.pageExists(path),tr("A record with this name already exists"))
     if notionDB.assertUnchanged then notionDB.assertUnchanged(name,opened) end
     return object.createPage(path,attrs,chosen and chosen.body or "").ref
   end)
@@ -2254,6 +3058,10 @@ end
 -- Only recognize the three literal formats shipped by this library. Compare
 -- strings in memory: never execute a candidate file or use its cached schema.
 do
+  local function tr(key, values)
+    if notionDB and notionDB.t then return notionDB.t(key, values) end
+    return key
+  end
   local folder = "Library/Keitinn/Notion DB Generated/"
   local function need(value, message)
     if not value then error(message,0) end
@@ -2305,7 +3113,7 @@ do
   local function read(path)
     local raw=space.readPage(path)
     if editor.getCurrentPage()==path then
-      need(raw==editor.getText(),"Unsaved changes: "..path)
+      need(raw==editor.getText(),tr("Unsaved changes: ")..path)
     end
     return raw
   end
@@ -2313,19 +3121,19 @@ do
     local hub="Databases/"..slug
     local raw, definition=read(path),read(hub)
     local fm=definition:match("^%-%-%-\r?\n(.-)\r?\n%-%-%-\r?\n")
-    need(fm,"Missing frontmatter: "..hub)
+    need(fm,tr("Missing frontmatter: ")..hub)
     local attrs=yaml.parse(fm)
     local tagged=false
     for _,t in ipairs(type(attrs.tags)=="table" and attrs.tags or {attrs.tags}) do
       if t=="notion-db" then tagged=true end
     end
     need(tagged and attrs.dbTag=="notion-db/"..slug and type(attrs.dbColumns)=="table"
-      and #attrs.dbColumns>0,"Incomplete database: "..hub)
+      and #attrs.dbColumns>0,tr("Incomplete database: ")..hub)
     notionDB.validate(attrs.dbTag,attrs.dbColumns,attrs.dbCover)
     local fenced=raw:gsub("\r\n","\n")
     local line=fenced:match("^```space%-lua\n%-%- boot: true\n([^\n]+)\n```%s*$")
     need(line and (line==signature(attrs,"zip") or line==signature(attrs,"sample")
-      or line==signature(attrs,"encoded")),"Unrecognized file or different definition: "..path)
+      or line==signature(attrs,"encoded")),tr("Unrecognized file or different definition: ")..path)
     return {path=path,hub=hub,raw=raw,definition=definition}
   end
 
@@ -2336,7 +3144,7 @@ do
       if type(name)=="string" and name:sub(1,#folder)==folder then
         local slug=name:sub(#folder+1)
         if slug:match("^[a-z0-9][a-z0-9%-]*$") then
-          need(not seen[name],"Duplicate generated path: "..name)
+          need(not seen[name],tr("Duplicate generated path: ")..name)
           seen[name]=true
           paths[#paths+1]=name
         end
@@ -2352,23 +3160,23 @@ do
   end
 
   local function current(p)
-    need(system.getMode()=="rw","Space is read-only")
+    need(system.getMode()=="rw",tr("Space is read-only"))
     need(read(p.hub)==p.definition and read(p.path)==p.raw,
-      "他の人が変更しました。開き直してください: "..p.path)
+      tr("他の人が変更しました。開き直してください")..": "..p.path)
   end
 
   local function migrate()
-    need(system.getMode()=="rw","Space is read-only")
+    need(system.getMode()=="rw",tr("Space is read-only"))
     local plans,issues=scan()
     local paths={}
     for _,p in ipairs(plans) do paths[#paths+1]=p.path..".md" end
     if #issues>0 then
-      editor.alert("No files deleted. Missing, changed, or unverifiable definitions:\n"..table.concat(issues,"\n")
-        .."\nRecognized files (also kept):\n"..table.concat(paths,"\n"))
+      editor.alert(tr("No files deleted. Missing, changed, or unverifiable definitions:\n")..table.concat(issues,"\n")
+        ..tr("\nRecognized files (also kept):\n")..table.concat(paths,"\n"))
       return
     end
-    if #paths==0 then editor.flashNotification("No legacy database files found."); return end
-    if not editor.confirm("Delete these old generated files? Validated database pages will be kept.\n"
+    if #paths==0 then editor.flashNotification(tr("No legacy database files found.")); return end
+    if not editor.confirm(tr("Delete these old generated files? Validated database pages will be kept.\n")
       ..table.concat(paths,"\n"),{destructive=true}) then return end
     local synced=sync and sync.isEnabled and sync.performFileSync and sync.isEnabled()
     for _,p in ipairs(plans) do
@@ -2381,14 +3189,14 @@ do
         current(p)
         space.deletePage(p.path)
         if synced then sync.performFileSync(p.path..".md") end
-        need(not space.pageExists(p.path),"Could not verify removal")
+        need(not space.pageExists(p.path),tr("Could not verify removal"))
       end)
       if not ok then retained[#retained+1]=p.path..".md" end
     end
     if #retained>0 then
-      editor.alert("Could not remove or verify:\n"..table.concat(retained,"\n"))
+      editor.alert(tr("Could not remove or verify:\n")..table.concat(retained,"\n"))
     else
-      editor.flashNotification("Removed "..#plans.." legacy database file(s). Reload SilverBullet.")
+      editor.flashNotification(tr("Removed {count} legacy database file(s). Reload SilverBullet.",{count=#plans}))
     end
   end
   command.define {

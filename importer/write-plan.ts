@@ -1,3 +1,4 @@
+import { translator, type Language } from "./locale.ts";
 import type { Change } from "./plan.ts";
 
 export type Syscall = (name: string, ...args: unknown[]) => Promise<unknown>;
@@ -14,7 +15,8 @@ async function existingNames(call: Syscall) {
   return new Set(files.map(file=>canonical(file.name)));
 }
 
-export async function assertNoCollision(call: Syscall, files: Change[]) {
+export async function assertNoCollision(call: Syscall, files: Change[], language:Language = "en") {
+  const t = translator(language);
   const names = await existingNames(call);
   const parents=new Set<string>();
   function addParents(name: string) {
@@ -26,13 +28,13 @@ export async function assertNoCollision(call: Syscall, files: Change[]) {
   for(const name of names) addParents(name);
   for (const change of files) {
     const name = canonical(diskName(change));
-    if(names.has(name)) throw Error("Destination already exists: "+name);
+    if(names.has(name)) throw Error(t("exists",{path:name}));
     // Reject either a file at an ancestor or descendants of this file.
-    if(parents.has(name)) throw Error("Destination folder conflicts: "+name);
+    if(parents.has(name)) throw Error(t("conflict",{path:name}));
     let path=name;
     while(path.includes("/")){
       path=path.slice(0,path.lastIndexOf("/"));
-      if(names.has(path)) throw Error("Destination folder conflicts: "+path);
+      if(names.has(path)) throw Error(t("conflict",{path}));
     }
     names.add(name);
     addParents(name);
@@ -56,23 +58,24 @@ function bytesMatch(a: unknown, b: Uint8Array) {
   return a instanceof Uint8Array && a.byteLength===b.byteLength && a.every((v,i)=>v===b[i]);
 }
 
-export async function writeNewFiles(call: Syscall, files: Change[]): Promise<number> {
+export async function writeNewFiles(call: Syscall, files: Change[], language:Language = "en"): Promise<number> {
+  const t = translator(language);
   const written: Entry[]=[];
   let inFlight: string | undefined;
   try {
-    if(await call("system.getMode")!=="rw") throw Error("This space is read-only");
-    await assertNoCollision(call, files);
+    if(await call("system.getMode")!=="rw") throw Error(t("readOnly"));
+    await assertNoCollision(call, files, language);
 
     for (const file of files) {
       const name=diskName(file);
       // Check again just before each write, in case the destination appeared
       // after preview or during a long import. The public API is not atomic.
       if(await call("space.fileExists",name)!==false)
-        throw Error("Destination already exists: "+name);
+        throw Error(t("exists",{path:name}));
       const data=typeof file.data==="string"?encoder.encode(file.data):file.data;
       inFlight=name;
       const receipt=await call("space.writeFile",name,data);
-      if(!usableMeta(receipt)) throw Error("Could not verify the write receipt for "+name);
+      if(!usableMeta(receipt)) throw Error(t("receipt",{path:name}));
       written.push({name,data,receipt});
       inFlight=undefined;
     }
@@ -85,9 +88,9 @@ export async function writeNewFiles(call: Syscall, files: Change[]): Promise<num
     if(inFlight) {
       try {
         if((await existingNames(call)).has(canonical(inFlight)))
-          leftovers.push(inFlight+" (write not acknowledged; preserved)");
+          leftovers.push(t("preserved",{path:inFlight}));
       } catch (listErr) {
-        leftovers.push(inFlight+" (write not acknowledged and could not verify: "+errorText(listErr)+")");
+        leftovers.push(t("unverified",{path:inFlight,error:errorText(listErr)}));
       }
     }
     for(const entry of written.reverse()){
@@ -106,19 +109,19 @@ export async function writeNewFiles(call: Syscall, files: Change[]): Promise<num
         // positively identified as an unchanged write from this operation.
         const current=await call("space.readFileWithMeta",entry.name) as {data:unknown;meta:unknown};
         if(!revisionMatches(current.meta,entry) || !bytesMatch(current.data,entry.data)){
-          leftovers.push(entry.name+" (changed since import; preserved)");
+          leftovers.push(t("modified",{path:entry.name}));
           continue;
         }
         await call("space.deleteFile",entry.name);
         if(synced) await settle();
         if(await call("space.fileExists",entry.name)!==false) {
-          leftovers.push(entry.name+" (still exists after rollback)");
+          leftovers.push(t("stillExists",{path:entry.name}));
           continue;
         }
         removed++;
       }catch(rollbackErr){
         if(syncPending){
-          leftovers.push(entry.name+" (could not verify sync: "+errorText(rollbackErr)+")");
+          leftovers.push(t("sync",{path:entry.name,error:errorText(rollbackErr)}));
           continue;
         }
         // Acknowledgement can also fail after a delete. Only a current
@@ -129,7 +132,7 @@ export async function writeNewFiles(call: Syscall, files: Change[]): Promise<num
         if(!missing) leftovers.push(entry.name+" ("+errorText(rollbackErr)+")");
       }
     }
-    throw Error("Import stopped: "+errorText(err)+"\nRolled back "+removed+" newly created file(s)."+
-      (leftovers.length?"\nCould not safely remove or verify:\n"+leftovers.map(p=>" - "+p).join("\n"):""));
+    throw Error(t("rollback",{error:errorText(err),count:removed})+
+      (leftovers.length?"\n"+t("leftovers")+"\n"+leftovers.map(p=>" - "+p).join("\n"):""));
   }
 }
