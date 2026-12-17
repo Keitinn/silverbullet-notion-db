@@ -52,6 +52,10 @@ config.set("notionDB.language", "ja")
 
 ## Notion ZIP の取り込み
 
+**2 GB 級の ZIP** は [大容量 ZIP のローカル変換手順](docs/large-zip.md) を使います。Node.js 24 以上で `cd importer` → `npm ci --ignore-scripts` → `node large-zip.ts Export.zip --out ../notion-review`。Space 外の新規フォルダへ変換し、警告と件数を確認してから移します。PDF・動画などは対象外です。
+
+**小さい ZIP を画面から取り込む場合：**
+
 1. Notion から **Markdown & CSV** 形式でエクスポートします。
 2. **Notion DB: Import ZIP** を開き、ローカル ZIP を選びます。
 3. 推定された型を必要に応じて変更し、プレビューを更新します。保存先、警告、衝突を確認し、問題なければ **取り込む**（Import these files）を押します。ボタンが見えないときは ZIP 画面の枠内を下にスクロールします。プレビューは書き込みません。適用後に再読み込みしてスキーマを読み込みます。
